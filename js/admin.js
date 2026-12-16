@@ -1,4 +1,4 @@
-/* Saiteki SEO admin - v2.0 */
+/* Saiteki SEO admin - v2.1 */
 ( function () {
     'use strict';
 

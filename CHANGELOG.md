@@ -2,6 +2,37 @@
 
 All notable changes to this project are documented in this file.
 
+## [2.1.0]
+
+### Added
+- **Custom post types**: choose under XML Sitemap > Content which public content types are handled like posts (sitemap post files, meta tags, schema, instant indexing, Hydro bridge).
+- **Fields per post**: own meta description, noindex, leave out of the sitemap. Only stored when set.
+- **Noindex**: search results and 404 pages (on by default, protects against search spam), date archives (on), author archives (off).
+- **IndexNow for changes and removals**: changed posts at most once a day per post, changed URLs together with the old URL, trashed, deleted and unpublished posts. Both can be switched off.
+- **Log** of the latest 100 IndexNow and Google requests (Instant Indexing > Log, `wp saiteki log list`). Requests are now sent blocking at the end of the request, so the answer can be logged.
+- **Google: only livestreams** (optional): only posts with a known livestream start time are reported.
+- **Google keys from a file**: `SAITEKI_GOOGLE_KEYS_FILE` in wp-config.php keeps the private keys out of the database. Warning when the file lies inside the WordPress directory.
+- **WP-CLI**: `wp saiteki sitemap|indexnow|google|log`.
+- **Schema**: `WebSite` and `Organization` on the home page (site icon as logo).
+- **Open Graph**: `og:video` tags for video posts, `og:image:width/height/alt`.
+- **Video sitemap**: `video:duration`, `video:publication_date`, `video:live`.
+- **Sitemap in the browser**: CSS stylesheet (browsers are removing XSLT, CSS on XML keeps working).
+- `{post_year}` placeholder for the title suffix.
+
+### Fixed
+- Posts without an excerpt all got the same meta description ("Watch … on …"). The start of the content is used now.
+- The IndexNow key was decrypted on every request; now only for `.txt` requests.
+- A failing OpenSSL setup could store a new IndexNow key on every request; a failed attempt now waits an hour.
+- Every AJAX handler of the admin screen verifies its nonce itself; posted values are sanitized before they are compared.
+- With "noindex" set in the block editor together with the first publish, the post was still reported: REST notifications now wait one minute.
+
+### Changed
+- Pasted Google keys and key files are limited to 1 MB.
+- Requires WordPress 7.2.
+- `Plugin URI` points to https://anime-mitsuketa.tokyo/; the `Update URI` header was removed. GitHub updates keep working through the bundled update checker.
+- Every PHP file of the bundled update checker refuses direct access.
+- readme.txt: shorter summary, list of external services.
+
 ## [2.0.0]
 
 ### Added
@@ -13,9 +44,11 @@ All notable changes to this project are documented in this file.
 - **IndexNow**: key and key file URL are shown, new key on demand, test request.
 - **Video source fallback**: without the theme helper `jpop_get_turbo_video()` the first YouTube link in the post content is used. New filters `saiteki_video_data` and `saiteki_should_index`.
 - Warning when another SEO plugin is active, and when a physical `robots.txt` exists.
+- `VideoObject` can carry an embedded `BroadcastEvent`: printed only when the `saiteki_video_data` filter supplies real livestream times (`live_start`, `live_end`).
 - `saiteki.pot` template; the German translation covers every string.
 
 ### Fixed
+- **Google Indexing API was called for every new post**, with or without a video. Only posts that contain a video are reported now. The check runs after the importer has stored the video ID. IndexNow is unchanged.
 - **Google keys were loaded on every page view**: they were part of the autoloaded settings copy, which was also rewritten on every publish. Keys and the rotation pointer now live in their own rows and are only read while publishing.
 - **Sitemap files ran several queries per post** (post, featured image, attachment meta). Posts are loaded in batches of 1,000 with a handful of queries.
 - **Sitemap index ran one query per file on every request**. The file list is cached until content changes.

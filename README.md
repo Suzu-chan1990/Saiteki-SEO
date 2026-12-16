@@ -15,7 +15,9 @@ Nothing is stored per post. Every tag and every sitemap entry is built from data
 - [Frontend output](#frontend-output)
 - [Instant indexing](#instant-indexing)
 - [Hydro Shortlinks bridge](#hydro-shortlinks-bridge)
+- [Fields per post](#fields-per-post)
 - [Health audit](#health-audit)
+- [WP-CLI](#wp-cli)
 - [Where the video comes from](#where-the-video-comes-from)
 - [Filters](#filters)
 - [Data storage](#data-storage)
@@ -26,7 +28,7 @@ Nothing is stored per post. Every tag and every sitemap entry is built from data
 
 ## Requirements
 
-- WordPress 6.9 or newer
+- WordPress 7.2 or newer
 - PHP 8.4 or newer with the OpenSSL extension
 - A permalink structure other than "Plain"
 - A web server that passes requests for files that do not exist to WordPress (the normal permalink setup)
@@ -162,14 +164,16 @@ All tags are printed in `<head>`. Titles and descriptions are plain text: HTML i
 
 | Page | Description | `og:type` | Image | Canonical |
 | --- | --- | --- | --- | --- |
-| Post with video | Excerpt, otherwise "Watch {title} on {site}." | `video.other` | Featured image, otherwise the YouTube thumbnail | WordPress core |
+| Post with video | Own description from the editor, otherwise the excerpt, otherwise the first 160 characters of the content (at least 40 characters, without URLs), otherwise "Watch {title} on {site}." | `video.other` | Featured image, otherwise the YouTube thumbnail | WordPress core |
 | Post without video | Same as above | `article` | Featured image | WordPress core |
-| Page | Excerpt, otherwise the first 160 characters of the content | `website` | Featured image | WordPress core |
-| Home page, posts page | Site tagline | `website` | Image of the first listed post | Printed by Saiteki, including `/page/2/` |
+| Page | Own description, otherwise the excerpt, otherwise the first 160 characters of the content | `website` | Featured image | WordPress core |
+| Home page, posts page | Site tagline (a static front page can have its own description) | `website` | Image of the first listed post | Printed by Saiteki, including `/page/2/` |
 | Category | Category description, otherwise "All videos from the category {name} on {site}." | `website` | Image of the first listed post | Printed by Saiteki, including pagination |
 | Tag | "Video archive for the tag {name}" | `website` | none | Printed by Saiteki, including pagination |
 
-Printed for all of these: `description`, `og:title`, `og:description`, `og:type`, `og:url`, `og:site_name`, `og:image`, `twitter:card`, `twitter:title`, `twitter:description`, `twitter:image`. `og:locale` is printed when the site locale has the form `xx_YY`.
+"Post" means every content type chosen under **XML Sitemap > Content > Content Types** (default: posts).
+
+Printed for all of these: `description`, `og:title`, `og:description`, `og:type`, `og:url`, `og:site_name`, `og:image` (with width, height and alt text for featured images), `twitter:card`, `twitter:title`, `twitter:description`, `twitter:image`. Posts with a video also get `og:video`, `og:video:secure_url`, `og:video:type`, `og:video:width` and `og:video:height`. `og:locale` is printed when the site locale has the form `xx_YY`.
 
 Password-protected content never appears in a description.
 
@@ -179,9 +183,17 @@ Search results, 404 pages, author and date archives get no tags from Saiteki.
 
 With **Twitter player cards** on, posts with a video use the `player` card with the YouTube embed (1280 × 720). Everything else, and all posts when the switch is off, use `summary_large_image`.
 
-### Tag archives
+### Noindex
 
-With **Noindex tag archives** on (default), tag archives get `noindex, follow` through the WordPress robots API, so there is only one robots meta tag.
+Set through the WordPress robots API, so there is only one robots meta tag. Each line is a switch under **Frontend SEO > Meta & Social**:
+
+| Pages | Default |
+| --- | --- |
+| Tag archives | on |
+| Search results and 404 pages | on (spammers link to `?s=...` URLs with their own text) |
+| Date archives | on |
+| Author archives | off |
+| Single posts and pages marked "noindex" in the editor | always |
 
 ### Schema
 
@@ -192,14 +204,26 @@ With **JSON-LD schema** on:
 | Post with video | `VideoObject` | name, description, thumbnailUrl, uploadDate (post date), embedUrl, url; duration if it is a valid ISO 8601 value; view count if known |
 | Every post | `BreadcrumbList` | Home > first category > post |
 | Home page, category | `ItemList` | The posts on the current page |
+| Home page | `WebSite`, `Organization` | Site name, tagline, URL; the site icon as logo (512 × 512) |
 
 ### Titles
 
-With **Dynamic titles** on, a suffix is appended to the browser title of single posts. The suffix is a setting; `{year}` is replaced by the current year. Default: `Video {year}`. An empty suffix adds nothing.
+With **Dynamic titles** on, a suffix is appended to the browser title of single posts. The suffix is a setting; `{year}` is replaced by the current year, `{post_year}` by the year the post was published. Default: `Video {year}`. An empty suffix adds nothing.
 
 ## Instant indexing
 
-One switch turns both services on or off. A post is reported once, at the moment it changes to "published". Updates to an already published post and password-protected posts are not reported.
+One switch turns both services on or off. Password-protected posts and posts marked "noindex" or "leave out of the sitemap" in the editor are never reported.
+
+| Event | IndexNow | Google |
+| --- | --- | --- |
+| Post published | yes | yes, if it has a video (optionally only livestreams) |
+| Title, text or excerpt changed | yes, at most once a day per post (switch) | no |
+| URL changed | yes, new and old URL (switch) | no |
+| Trashed, deleted, unpublished | yes (switch) | no |
+
+Notifications from the block editor (REST API) are sent one minute later through WP-Cron, because the editor saves the fields of the Saiteki box in a second request.
+
+Every request is listed under **Instant Indexing > Log** (the latest 100) with HTTP code, message and the Google account used.
 
 ### IndexNow
 
@@ -224,20 +248,33 @@ Setup:
 
 Several JSON files can be pasted one after the other. Entries without a readable private key are skipped and reported. The same account pasted twice is stored once.
 
-- **Rotation:** each published post uses the next key in the list, round robin. With several service accounts the daily quota of each one is used evenly.
+- **Video posts only:** Google is notified about a new post only if it contains a video (Saiteki's video detection or the video ID stored by the yunyu importer). IndexNow still receives every new post.
+- **Only livestreams:** optional switch. Then only posts with a known livestream start time (`live_start`) are reported.
+- **Key file:** with `define( 'SAITEKI_GOOGLE_KEYS_FILE', '/path/outside/webroot/keys.json' );` in `wp-config.php` the keys are read from that file and never stored in the database. The file may hold several JSON files one after another or a JSON list (at most 1 MB). The admin screen then shows the keys read-only and warns if the file lies inside the WordPress directory.
+- **Rotation:** each reported post uses the next key in the list, round robin. With several service accounts the daily quota of each one is used evenly.
 - **Add or replace:** new keys can be added to the stored ones, or replace them. Replacing restarts the rotation at key 1.
 - **Test:** requests an access token for one key. It uses no indexing quota.
 - **Remove:** single keys or all keys.
 - Access tokens are cached per key for about 55 minutes.
 - Private keys are stored encrypted and are never shown again. Only the account e-mail and the project ID are listed.
 
-Google documents this API for job postings and livestream pages. Whether it has an effect on other content is up to Google.
+Google documents this API for job postings and for livestream pages (a `BroadcastEvent` embedded in a `VideoObject`). Saiteki prints the `BroadcastEvent` only when real livestream times are supplied through the `saiteki_video_data` filter (`live_start`, `live_end`); it has no source for them itself. Whether the API has an effect on other content is up to Google.
 
 ## Hydro Shortlinks bridge
 
 If the Hydro Shortlinks plugin is active, the short URL of a post is used as its `rel="shortlink"`. `og:url` stays the canonical URL.
 
 The short URL is requested once per post and its slug is remembered in post meta. Later page views only check that slug, so Hydro's link table is not searched by URL on every view. Saiteki reads Hydro's table and never writes to it. The setting is kept while Hydro is inactive.
+
+## Fields per post
+
+The editor shows a **Saiteki SEO** box for every chosen content type and for pages:
+
+- **Meta description** (up to 300 characters)
+- **Hide from search engines (noindex)**
+- **Leave out of the sitemap**
+
+Values are only stored when they are set. Posts with one of the two options are left out of the sitemap and are not reported to IndexNow or Google.
 
 ## Health audit
 
@@ -246,7 +283,21 @@ Two optional checks under **Tools > Health Audit**, both off by default:
 - Published posts without a featured image
 - Published posts whose content and excerpt are both shorter than 100 characters
 
-Each check scans the posts table. The result is cached for 15 minutes and can be recounted with a button. Switched off, the checks run no queries.
+Each check scans the posts table. The result is cached for 15 minutes and can be recounted with a button. Switched off, the checks run no queries. Posts with their own description from the editor do not count as short.
+
+## WP-CLI
+
+```
+wp saiteki sitemap flush                 Rebuild the sitemap index on the next request
+wp saiteki sitemap url                   List the URLs of all sitemap files
+wp saiteki indexnow submit <url>...      Send URLs to IndexNow
+wp saiteki indexnow submit --since="-1 day" [--dry-run]
+wp saiteki indexnow key [--regenerate]   Show (or replace) the IndexNow key
+wp saiteki google test                   Request a token for every key (no quota)
+wp saiteki google submit <url>           Report one URL with the next key (uses quota)
+wp saiteki log list [--limit=50] [--format=json]
+wp saiteki log clear
+```
 
 ## Where the video comes from
 
@@ -285,13 +336,17 @@ add_filter( 'saiteki_should_index', function ( bool $send, WP_Post $post, string
 | Option `saiteki_settings_mirror` (autoloaded) | Copy of the settings row, so reading settings needs no extra query. It never contains the Google keys or the rotation position. |
 | Options `saiteki_version`, `saiteki_db_version` | Version markers for migrations |
 | Transients `saiteki_sm_index`, `saiteki_health`, `saiteki_gtoken_*` | Sitemap index cache, audit result, Google access tokens (encrypted) |
+| Option `saiteki_index_log` (not autoloaded) | The latest 100 IndexNow and Google requests |
+| Option `saiteki_index_pending` (not autoloaded) | Notifications from the block editor that wait one minute |
 | Post meta `_saiteki_hydro_slug` | Remembered Hydro slug, only with the Hydro bridge |
+| Post meta `_saiteki_desc`, `_saiteki_noindex`, `_saiteki_no_sitemap` | Fields from the editor, only when set |
+| Post meta `_saiteki_indexnow_sent` | Time of the last IndexNow notification about a changed post |
 
 Secrets are encrypted with AES-256-GCM. The key is derived from the `AUTH` salt in `wp-config.php`. If the salts change, stored secrets can no longer be read: a new IndexNow key is generated automatically, Google keys have to be pasted again, and the admin screen says so.
 
 ## Uninstall
 
-Deactivating keeps all data. Deleting the plugin removes the table, all `saiteki_*` options and transients, and the `_saiteki_hydro_slug` post meta, on every site of a multisite network.
+Deactivating keeps all data. Deleting the plugin removes the table, all `saiteki_*` options and transients, all Saiteki post meta and the scheduled events, on every site of a multisite network. A key file named in `wp-config.php` is not touched.
 
 ## Troubleshooting
 
@@ -326,10 +381,14 @@ saiteki.php                           Bootstrap, settings storage, migrations, u
 uninstall.php                         Removes all data when the plugin is deleted
 includes/class-saiteki-admin.php      Admin screen and its AJAX handlers
 includes/class-saiteki-crypto.php     Encryption of stored secrets
-includes/class-saiteki-frontend.php   Meta tags, canonicals, JSON-LD, titles, Hydro bridge
-includes/class-saiteki-indexing.php   IndexNow and Google Indexing API
+includes/class-saiteki-cli.php        WP-CLI commands
+includes/class-saiteki-frontend.php   Meta tags, canonicals, JSON-LD, titles, robots
+includes/class-saiteki-hydro.php      Hydro Shortlinks bridge
+includes/class-saiteki-indexing.php   IndexNow, Google Indexing API, request log
+includes/class-saiteki-post-meta.php  Saiteki SEO box in the editor
 includes/class-saiteki-sitemap.php    Sitemap routing and output
 css/admin.css, js/admin.js            Admin screen assets
+css/sitemap.css                       Readable sitemap view in the browser
 assets/                               Icon and banner
 languages/                            Translation template and German translation
 lib/plugin-update-checker/            Update checker library (MIT, by Janis Elsts)

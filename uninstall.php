@@ -2,8 +2,9 @@
 /**
  * Saiteki SEO – Uninstall
  *
- * Removes the settings table, all saiteki_* options, cached Google tokens
- * and the remembered Hydro slugs.
+ * Removes the settings table, all saiteki_* options (including the request log),
+ * cached Google tokens, scheduled events and all Saiteki post meta (Hydro slugs,
+ * editor fields, IndexNow timestamps).
  *
  * @package Saiteki_SEO
  * @since   1.2.1
@@ -26,7 +27,9 @@ function saiteki_uninstall_site(): void {
     );
 
     // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-    $wpdb->query( "DELETE FROM {$wpdb->postmeta} WHERE meta_key = '_saiteki_hydro_slug'" );
+    $wpdb->query( "DELETE FROM {$wpdb->postmeta} WHERE meta_key IN ( '_saiteki_hydro_slug', '_saiteki_desc', '_saiteki_noindex', '_saiteki_no_sitemap', '_saiteki_indexnow_sent' )" );
+
+    wp_clear_scheduled_hook( 'saiteki_index_deferred' );
 
     wp_cache_flush();
 }

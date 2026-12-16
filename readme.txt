@@ -1,14 +1,14 @@
 === Saiteki SEO ===
-Contributors: Saguya
+Contributors: saguya
 Tags: seo, video seo, xml sitemap, schema, indexnow
-Requires at least: 6.9
+Requires at least: 7.2
 Tested up to: 7.2
 Requires PHP: 8.4
-Stable tag: 2.0.0
+Stable tag: 2.1.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Fast and lightweight SEO plugin for video-focused WordPress sites with dynamic schema, XML sitemaps on a custom path, and built-in instant indexing support.
+Lightweight SEO for video sites: dynamic schema, XML sitemaps on a custom path, IndexNow and Google Indexing API.
 
 == Description ==
 
@@ -18,13 +18,20 @@ Instead of storing large amounts of redundant metadata, Saiteki generates SEO ou
 
 = Core Features =
 
-* High-performance XML sitemap with video and image extensions
+* High-performance XML sitemap with video and image extensions (duration, publication date, livestreams)
 * Sitemap on a custom path: directory, index file name and file prefix are freely configurable (virtual files, nothing is written to disk)
 * Automatic 301 redirect from the previous sitemap location after a path change
-* Dynamic JSON-LD schema (VideoObject, BreadcrumbList, ItemList)
-* Meta description, Open Graph and Twitter Player Cards
-* Instant indexing via IndexNow and the Google Indexing API
-* Multi-key rotation for the Google Indexing API, with per-key test
+* Sitemap files are readable in the browser (CSS, no XSLT)
+* Posts and any public custom post type
+* Dynamic JSON-LD schema (VideoObject, BreadcrumbList, ItemList, WebSite, Organization)
+* Meta description, Open Graph (including og:video) and Twitter Player Cards
+* Optional fields per post: own meta description, noindex, leave out of the sitemap
+* noindex for search results, 404 pages, date, author and tag archives (protects against search spam)
+* Instant indexing via IndexNow (new, changed and removed posts) and the Google Indexing API
+* Multi-key rotation for the Google Indexing API, with per-key test; optionally only livestreams
+* Google keys optionally from a file outside the web root instead of the database
+* Log of the latest IndexNow and Google requests
+* WP-CLI commands
 * Optional SEO Health Audit
 * Bridge to Hydro Shortlinks
 * Dashboard with SEO status, recommendations and instant-saving switches
@@ -39,7 +46,46 @@ Instead of storing large amounts of redundant metadata, Saiteki generates SEO ou
 
 = Security =
 
-API credentials are stored encrypted (AES-256-GCM), bound to the salts in wp-config.php.
+API credentials are stored encrypted (AES-256-GCM), bound to the salts in wp-config.php. Google service account keys can be kept out of the database entirely (see FAQ).
+
+= WP-CLI =
+
+* `wp saiteki sitemap flush|url`
+* `wp saiteki indexnow submit [<url>...] [--since=<date>] [--dry-run]`
+* `wp saiteki indexnow key [--regenerate]`
+* `wp saiteki google test` / `wp saiteki google submit <url>`
+* `wp saiteki log list|clear`
+
+== External services ==
+
+Saiteki connects to the following external services. Both are off until you set them up, and both can be switched off under Instant Indexing.
+
+= IndexNow =
+
+Used to tell participating search engines (e.g. Microsoft Bing, Yandex, Naver, Seznam) that a post was published.
+
+* What is sent: the site host name, the IndexNow key of the site, the URL of the key file and the URLs of published, changed or removed posts. No visitor data is sent.
+* When: when a post is published; when the title, text or excerpt of a published post changes (at most once a day per post); when a published post is trashed, deleted or unpublished; when you click "Test" on the IndexNow tab; when you run `wp saiteki indexnow submit`. URLs of one request or import run are sent together. Changes and removals can be switched off.
+* Endpoint: `https://api.indexnow.org/indexnow`
+* Protocol and terms: https://www.indexnow.org/
+* Privacy policy of the operator of the endpoint (Microsoft): https://www.microsoft.com/privacy/privacystatement
+
+= Google Indexing API =
+
+Used to tell Google that a post with a video was published. Only active after you have pasted at least one Google Cloud service account key.
+
+* What is sent: a request for an access token, signed with your service account key (`https://oauth2.googleapis.com/token`), then the URL of the published post and the notification type `URL_UPDATED` (`https://indexing.googleapis.com/v3/urlNotifications:publish`). No visitor data is sent.
+* When: when a post that contains a video changes to "published" (optionally only livestreams), when you run `wp saiteki google submit`, and when you click "Test" next to a stored key or run `wp saiteki google test` (the test only requests a token and uses no indexing quota).
+* Google Terms of Service: https://policies.google.com/terms
+* Google APIs Terms of Service: https://developers.google.com/terms
+* Google Privacy Policy: https://policies.google.com/privacy
+
+= YouTube links in the page output =
+
+For posts with a YouTube video, the meta tags, the JSON-LD schema and the video sitemap contain links to the YouTube player (`https://www.youtube.com/embed/…`) and to the video thumbnail (`https://i.ytimg.com/…`). Saiteki itself sends no request to YouTube; search engines and social networks that read these tags may load the linked files.
+
+* YouTube Terms of Service: https://www.youtube.com/t/terms
+* Google Privacy Policy: https://policies.google.com/privacy
 
 == Installation ==
 
@@ -70,11 +116,51 @@ Running multiple SEO plugins creates duplicate meta tags. The dashboard warns wh
 
 From the theme helper `jpop_get_turbo_video()` if it exists, otherwise from the first YouTube link in the post content. Other sources can use the `saiteki_video_data` filter.
 
+= Can the Google keys stay out of the database? =
+
+Yes. Put the service account JSON files into one file outside the web root (several files one after another, or a JSON list) and add to wp-config.php:
+
+`define( 'SAITEKI_GOOGLE_KEYS_FILE', '/path/outside/webroot/saiteki-keys.json' );`
+
+The keys are then read from the file only, and the admin screen no longer accepts pasted keys.
+
+= Which posts are reported to Google? =
+
+New posts with a video. With "Only livestreams" switched on, only posts with a known livestream start time, which is what Google's Indexing API is officially meant for. Posts marked "noindex" or "leave out of the sitemap" are never reported.
+
+= Where can I see whether IndexNow and Google accepted a request? =
+
+Under Instant Indexing > Log, or with `wp saiteki log list`.
+
+= Why are search results set to noindex? =
+
+Spammers link to search URLs such as `/?s=...` with their own text, hoping that search engines index it on your domain. This can be switched off under Frontend SEO > Meta & Social.
+
 = Why are tag archives set to noindex? =
 
 This helps search engines prioritize primary content instead of thin archive pages. It can be switched off under Frontend SEO > Meta & Social.
 
 == Changelog ==
+
+= 2.1.0 =
+* New: custom post types in sitemap, meta tags, schema, indexing and the Hydro bridge.
+* New: fields per post (meta description, noindex, leave out of the sitemap).
+* New: noindex for search results and 404 pages (on by default), date archives (on) and author archives (off).
+* New: IndexNow is also told about changed posts (at most once a day per post) and removed posts.
+* New: log of the latest 100 IndexNow and Google requests.
+* New: Google: option to report only livestreams.
+* New: Google keys can be read from a file outside the web root (SAITEKI_GOOGLE_KEYS_FILE).
+* New: WP-CLI commands for sitemap, IndexNow, Google and the log.
+* New: WebSite and Organization schema on the home page; og:video, og:image size and alt text.
+* New: video sitemap with duration, publication date and livestream flag; CSS view of the sitemap in the browser.
+* New: {post_year} placeholder for the title suffix.
+* Fix: posts without an excerpt got the same generic meta description; the start of the content is used now.
+* Fix: the IndexNow key was decrypted on every request; only .txt requests are checked now.
+* Fix: a failing OpenSSL setup could write a new IndexNow key on every request.
+* Fix: every AJAX handler of the admin screen checks its nonce itself; posted values are sanitized before they are compared.
+* Change: pasted keys and key files are limited to 1 MB.
+* Change: requires WordPress 7.2.
+* Docs: list of external services.
 
 = 2.0.0 =
 * New: sitemap path settings (directory, index file name, file prefix) with live preview, reachability test and 301 redirect from the previous location. Existing installs keep their URL.
@@ -107,6 +193,9 @@ This helps search engines prioritize primary content instead of thin archive pag
 * Initial release.
 
 == Upgrade Notice ==
+
+= 2.1.0 =
+Search results and 404 pages are set to noindex. Existing settings are kept.
 
 = 2.0.0 =
 The sitemap URL of existing sites stays the same. Google keys are moved automatically; after this update a downgrade to 1.x requires pasting the keys again.

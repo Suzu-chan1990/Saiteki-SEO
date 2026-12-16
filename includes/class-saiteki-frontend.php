@@ -3,18 +3,19 @@ if ( ! defined( 'ABSPATH' ) ) exit;
 
 /**
  * Frontend output: meta description, Open Graph, Twitter cards, canonicals and JSON-LD.
- * Everything is generated from existing post data, nothing is stored per post.
+ * Everything is generated from existing post data. Only the optional fields from the editor
+ * (description, noindex, sitemap exclusion) are stored per post, and only when they are set.
  */
 class Saiteki_Frontend {
     private static $options = array();
 
+    /** Width and height of featured images found by image(), keyed by URL. */
+    private static $image_sizes = array();
+
     public static function init( $options ) {
         self::$options = $options;
         add_action( 'wp_head', array( __CLASS__, 'render_seo_tags' ), 1 );
-
-        if ( self::$options['noindex_tags'] === '1' ) {
-            add_filter( 'wp_robots', array( __CLASS__, 'robots' ) );
-        }
+        add_filter( 'wp_robots', array( __CLASS__, 'robots' ) );
 
         // Core's rel_canonical stays active: it covers posts and pages (including comment pages).
         // Saiteki only adds canonicals where core prints none (home, posts page, categories, tags).
@@ -22,21 +23,19 @@ class Saiteki_Frontend {
         if ( self::$options['enable_dynamic_titles'] === '1' ) {
             add_filter( 'document_title_parts', array( __CLASS__, 'dynamic_title' ) );
         }
-
-        // Hydro bridge: the Hydro short URL becomes the page's shortlink (rel="shortlink").
-        // og:url stays the canonical URL. Hydro's API module loads later (plugins_loaded, 25),
-        // so its availability is checked when the filter runs, not here.
-        if ( self::$options['enable_hydro_bridge'] === '1' ) {
-            add_filter( 'pre_get_shortlink', array( __CLASS__, 'hydro_shortlink' ), 10, 2 );
-        }
     }
 
     /**
      * Appends the configured suffix (default "Video {year}") to the title of single posts.
+     * {year} is the current year, {post_year} the year the post was published.
      */
     public static function dynamic_title( $title_parts ) {
-        if ( is_singular( 'post' ) ) {
-            $suffix = trim( str_replace( '{year}', wp_date( 'Y' ), (string) self::$options['title_suffix'] ) );
+        if ( is_singular( Saiteki_Core::post_types( self::$options ) ) ) {
+            $suffix = strtr( (string) self::$options['title_suffix'], array(
+                '{year}'      => wp_date( 'Y' ),
+                '{post_year}' => (string) get_the_date( 'Y', get_queried_object() ),
+            ) );
+            $suffix = trim( $suffix );
             if ( $suffix !== '' ) {
                 $title_parts['tagline'] = $suffix;
             }
@@ -45,59 +44,22 @@ class Saiteki_Frontend {
     }
 
     /**
-     * Returns the Hydro short URL for a published post.
+     * noindex, follow for thin or duplicate pages, and for posts marked "noindex" in the editor.
+     * Uses the core robots API, so there is only one robots meta tag.
      *
-     * hydro_create_or_get_shortlink() looks the target up by URL, which is an unindexed
-     * full scan of the shortlink table. To keep that load away from Hydro:
-     *  - the result is memoized per request (core asks twice: <head> tag + HTTP Link header),
-     *  - the slug is remembered in post meta (_saiteki_hydro_slug) and re-checked with a
-     *    lookup on Hydro's unique slug index, so the API is only called once per post
-     *    (or again if the link was deleted or the permalink changed).
-     * Saiteki only reads the Hydro table; new links are created exclusively through Hydro's API.
-     */
-    public static function hydro_shortlink( $return, $id ) {
-        static $memo = array();
-
-        if ( false !== $return || ! function_exists( 'hydro_create_or_get_shortlink' ) ) return $return;
-        $post = $id ? get_post( $id ) : ( is_singular( 'post' ) ? get_queried_object() : null );
-        if ( ! $post instanceof WP_Post || $post->post_type !== 'post' || $post->post_status !== 'publish' ) return $return;
-
-        if ( ! array_key_exists( $post->ID, $memo ) ) {
-            $memo[ $post->ID ] = self::resolve_hydro_shortlink( $post );
-        }
-        return $memo[ $post->ID ] !== '' ? $memo[ $post->ID ] : $return;
-    }
-
-    private static function resolve_hydro_shortlink( WP_Post $post ): string {
-        global $wpdb;
-        $permalink = (string) get_permalink( $post );
-        $slug      = (string) get_post_meta( $post->ID, '_saiteki_hydro_slug', true );
-
-        if ( $slug !== '' ) {
-            // Read-only check on the UNIQUE slug index: the slug still exists and still points here.
-            $ok = $wpdb->get_var( $wpdb->prepare( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-                "SELECT 1 FROM {$wpdb->prefix}shortlinks WHERE slug = %s AND url = %s LIMIT 1",
-                $slug, esc_url_raw( $permalink )
-            ) );
-            if ( $ok ) return home_url( '/' . $slug );
-        }
-
-        $short = hydro_create_or_get_shortlink( $permalink );
-        if ( ! $short || ! is_string( $short ) ) return '';
-
-        $new_slug = trim( (string) wp_parse_url( $short, PHP_URL_PATH ), '/' );
-        if ( $new_slug !== '' && $new_slug !== $slug ) {
-            update_post_meta( $post->ID, '_saiteki_hydro_slug', $new_slug );
-        }
-        return $short;
-    }
-
-    /**
-     * Tag archives: noindex, follow (saves crawl budget). Uses the core robots API,
-     * so there is only one robots meta tag.
+     * Search results are noindex by default: spammers link to "?s=..." URLs with their own
+     * text to get it indexed on other sites.
      */
     public static function robots( array $robots ): array {
-        if ( is_tag() ) {
+        $o       = self::$options;
+        $noindex = ( $o['noindex_tags'] === '1' && is_tag() )
+            || ( $o['noindex_search'] === '1' && ( is_search() || is_404() ) )
+            || ( $o['noindex_date'] === '1' && is_date() )
+            || ( $o['noindex_author'] === '1' && is_author() )
+            || ( is_singular() && Saiteki_Core::post_seo( (int) get_queried_object_id() )['noindex'] );
+
+        if ( $noindex ) {
+            unset( $robots['index'] );
             $robots['noindex'] = true;
             $robots['follow']  = true;
         }
@@ -117,12 +79,78 @@ class Saiteki_Frontend {
         return add_query_arg( 'paged', $paged, $base );
     }
 
+    /**
+     * Meta description of a post: field from the editor, excerpt, then the start of the content.
+     * Returns '' for password-protected posts, so no protected text leaks into the head.
+     */
+    private static function description( WP_Post $post ): string {
+        if ( post_password_required( $post ) ) return '';
+
+        $custom = Saiteki_Core::plain( Saiteki_Core::post_seo( (int) $post->ID )['desc'] );
+        if ( $custom !== '' ) return $custom;
+
+        if ( has_excerpt( $post ) ) {
+            $excerpt = Saiteki_Core::plain( get_the_excerpt( $post ) );
+            if ( $excerpt !== '' ) return $excerpt;
+        }
+
+        // Content without shortcodes, blocks markup and bare URLs (video embeds).
+        $text = Saiteki_Core::plain( strip_shortcodes( excerpt_remove_blocks( $post->post_content ) ) );
+        $text = trim( (string) preg_replace( '~https?://\S+~', '', $text ) );
+        return mb_strlen( $text ) >= 40 ? wp_html_excerpt( $text, 160, '…' ) : '';
+    }
+
+    /**
+     * URL of the featured image; remembers its size for og:image:width/height.
+     */
+    private static function image( int $post_id ): string {
+        $thumb = (int) get_post_thumbnail_id( $post_id );
+        if ( $thumb <= 0 ) return '';
+        $src = wp_get_attachment_image_src( $thumb, 'full' );
+        if ( ! is_array( $src ) || empty( $src[0] ) ) return '';
+        if ( ! empty( $src[1] ) && ! empty( $src[2] ) ) {
+            self::$image_sizes[ (string) $src[0] ] = array( (int) $src[1], (int) $src[2] );
+        }
+        return (string) $src[0];
+    }
+
+    /**
+     * WebSite and Organization on the home page, so search engines show the right site name.
+     */
+    private static function site_schema( string $site ) {
+        $home  = home_url( '/' );
+        $graph = array(
+            array(
+                '@type'     => 'WebSite',
+                '@id'       => $home . '#website',
+                'url'       => $home,
+                'name'      => $site,
+                'publisher' => array( '@id' => $home . '#organization' ),
+            ),
+            array(
+                '@type' => 'Organization',
+                '@id'   => $home . '#organization',
+                'name'  => $site,
+                'url'   => $home,
+            ),
+        );
+        $tagline = Saiteki_Core::plain( get_bloginfo( 'description' ) );
+        if ( $tagline !== '' ) $graph[0]['description'] = $tagline;
+
+        $logo = get_site_icon_url( 512 );
+        if ( $logo ) {
+            $graph[1]['logo'] = array( '@type' => 'ImageObject', 'url' => $logo, 'width' => 512, 'height' => 512 );
+        }
+
+        self::json_ld( array( '@context' => 'https://schema.org', '@graph' => $graph ) );
+    }
+
     private static function get_latest_grid_image(): string {
         global $wp_query;
         if ( ! empty( $wp_query->posts ) && $wp_query->posts[0] instanceof WP_Post ) {
             $first_post = $wp_query->posts[0];
-            $img        = get_the_post_thumbnail_url( $first_post->ID, 'full' );
-            if ( $img ) return $img;
+            $img        = self::image( (int) $first_post->ID );
+            if ( $img !== '' ) return $img;
 
             $video = Saiteki_Core::video( $first_post->ID );
             if ( $video['video_id'] !== '' ) {
@@ -140,24 +168,17 @@ class Saiteki_Frontend {
         echo PHP_EOL;
         $site = Saiteki_Core::plain( get_bloginfo( 'name' ) );
 
-        if ( is_singular( 'post' ) ) {
+        if ( is_singular( Saiteki_Core::post_types( self::$options ) ) ) {
             self::render_post( get_queried_object(), $site );
         }
         elseif ( is_singular() && ! is_front_page() ) {
             // Pages and other post types: description + social tags (core prints the canonical).
-            $post  = get_queried_object();
-            $title = Saiteki_Core::plain( get_the_title( $post ) );
-
-            if ( post_password_required( $post ) ) {
-                $excerpt = ''; // never leak protected content into the description
-            } elseif ( has_excerpt( $post ) ) {
-                $excerpt = Saiteki_Core::plain( get_the_excerpt( $post ) );
-            } else {
-                $excerpt = wp_html_excerpt( Saiteki_Core::plain( strip_shortcodes( $post->post_content ) ), 160, '…' );
-            }
+            $post    = get_queried_object();
+            $title   = Saiteki_Core::plain( get_the_title( $post ) );
+            $excerpt = self::description( $post );
             if ( $excerpt === '' ) $excerpt = $title . ' - ' . $site;
 
-            self::print_meta_tags( $title, $excerpt, get_permalink( $post ), (string) get_the_post_thumbnail_url( $post->ID, 'full' ), 'website', '' );
+            self::print_meta_tags( $title, $excerpt, get_permalink( $post ), self::image( (int) $post->ID ), 'website', '', $title );
         }
         elseif ( is_front_page() || is_home() || is_category() ) {
             $is_cat = is_category();
@@ -172,6 +193,11 @@ class Saiteki_Frontend {
             } else {
                 $title   = $site;
                 $excerpt = Saiteki_Core::plain( get_bloginfo( 'description' ) );
+                // A static front page can carry its own description from the editor.
+                if ( is_front_page() && is_singular() ) {
+                    $custom = Saiteki_Core::plain( Saiteki_Core::post_seo( (int) get_queried_object_id() )['desc'] );
+                    if ( $custom !== '' ) $excerpt = $custom;
+                }
                 // A separate posts page ("Posts page" in Settings > Reading) has its own URL.
                 $posts_page = ( is_home() && ! is_front_page() ) ? (int) get_option( 'page_for_posts' ) : 0;
                 if ( $posts_page > 0 ) {
@@ -187,7 +213,11 @@ class Saiteki_Frontend {
                 echo '<link rel="canonical" href="' . esc_url( $url ) . '">' . PHP_EOL;
             }
 
-            self::print_meta_tags( $title, $excerpt, $url, self::get_latest_grid_image(), 'website', '' );
+            self::print_meta_tags( $title, $excerpt, $url, self::get_latest_grid_image(), 'website', '', $title );
+
+            if ( self::$options['enable_schema'] === '1' && is_front_page() && ! is_paged() ) {
+                self::site_schema( $site );
+            }
 
             if ( self::$options['enable_schema'] === '1' ) {
                 global $wp_query;
@@ -223,7 +253,7 @@ class Saiteki_Frontend {
 
             echo '<link rel="canonical" href="' . esc_url( $url ) . '">' . PHP_EOL;
             /* translators: %s: tag name */
-            self::print_meta_tags( $tag_name . ' - ' . $site, sprintf( __( 'Video archive for the tag %s', 'saiteki' ), $tag_name ), $url, '', 'website', '' );
+            self::print_meta_tags( $tag_name . ' - ' . $site, sprintf( __( 'Video archive for the tag %s', 'saiteki' ), $tag_name ), $url, '', 'website', '', '' );
         }
 
         echo PHP_EOL;
@@ -233,13 +263,14 @@ class Saiteki_Frontend {
         $title     = Saiteki_Core::plain( get_the_title( $post ) );
         $canonical = get_permalink( $post );
         $protected = post_password_required( $post );
-        $excerpt   = ( ! $protected && has_excerpt( $post ) )
-            ? Saiteki_Core::plain( get_the_excerpt( $post ) )
+        $excerpt   = self::description( $post );
+        if ( $excerpt === '' ) {
             /* translators: 1: video title, 2: site name */
-            : sprintf( __( 'Watch %1$s on %2$s.', 'saiteki' ), $title, $site );
+            $excerpt = sprintf( __( 'Watch %1$s on %2$s.', 'saiteki' ), $title, $site );
+        }
 
-        $image_url = get_the_post_thumbnail_url( $post->ID, 'full' );
-        $video     = $protected ? array( 'video_id' => '', 'views' => 0, 'duration' => '' ) : Saiteki_Core::video( $post->ID );
+        $image_url = self::image( (int) $post->ID );
+        $video     = $protected ? array( 'video_id' => '', 'views' => 0, 'duration' => '', 'live_start' => '', 'live_end' => '' ) : Saiteki_Core::video( $post->ID );
         $video_id  = (string) $video['video_id'];
         $views     = (int) $video['views'];
         $duration  = (string) $video['duration'];
@@ -248,7 +279,7 @@ class Saiteki_Frontend {
             $image_url = Saiteki_Core::youtube_thumb( $video_id );
         }
 
-        self::print_meta_tags( $title, $excerpt, $canonical, $image_url, $video_id !== '' ? 'video.other' : 'article', $video_id );
+        self::print_meta_tags( $title, $excerpt, $canonical, $image_url, $video_id !== '' ? 'video.other' : 'article', $video_id, $title );
 
         if ( self::$options['enable_schema'] !== '1' ) return;
 
@@ -273,6 +304,21 @@ class Saiteki_Frontend {
                     'interactionType'      => array( '@type' => 'WatchAction' ),
                     'userInteractionCount' => $views,
                 );
+            }
+            // Livestreams: BroadcastEvent embedded in the VideoObject. Only printed when real
+            // livestream times are known (see Saiteki_Core::video()), never for ordinary uploads.
+            $live_start = strtotime( (string) $video['live_start'] );
+            if ( $live_start ) {
+                $broadcast = array(
+                    '@type'           => 'BroadcastEvent',
+                    'isLiveBroadcast' => true,
+                    'startDate'       => gmdate( 'c', $live_start ),
+                );
+                $live_end = strtotime( (string) $video['live_end'] );
+                if ( $live_end && $live_end > $live_start ) {
+                    $broadcast['endDate'] = gmdate( 'c', $live_end );
+                }
+                $schema['publication'] = $broadcast;
             }
             self::json_ld( $schema );
         }
@@ -300,7 +346,7 @@ class Saiteki_Frontend {
         self::json_ld( $breadcrumbs );
     }
 
-    private static function print_meta_tags( $title, $description, $url, $image_url, $type, $video_id ) {
+    private static function print_meta_tags( $title, $description, $url, $image_url, $type, $video_id, $image_alt = '' ) {
         $description = wp_html_excerpt( (string) $description, 300, '…' );
 
         if ( $description !== '' ) {
@@ -320,6 +366,24 @@ class Saiteki_Frontend {
 
         if ( $image_url ) {
             echo '<meta property="og:image" content="' . esc_url( $image_url ) . '">' . PHP_EOL;
+            $size = self::$image_sizes[ $image_url ] ?? null;
+            if ( $size ) {
+                echo '<meta property="og:image:width" content="' . esc_attr( (string) $size[0] ) . '">' . PHP_EOL;
+                echo '<meta property="og:image:height" content="' . esc_attr( (string) $size[1] ) . '">' . PHP_EOL;
+            }
+            if ( $image_alt !== '' ) {
+                echo '<meta property="og:image:alt" content="' . esc_attr( $image_alt ) . '">' . PHP_EOL;
+            }
+        }
+
+        // og:type "video.other" needs the player itself, otherwise networks show no video.
+        if ( $video_id ) {
+            $player = esc_url( 'https://www.youtube.com/embed/' . rawurlencode( $video_id ) );
+            echo '<meta property="og:video" content="' . $player . '">' . PHP_EOL; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped with esc_url() above
+            echo '<meta property="og:video:secure_url" content="' . $player . '">' . PHP_EOL; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped with esc_url() above
+            echo '<meta property="og:video:type" content="text/html">' . PHP_EOL;
+            echo '<meta property="og:video:width" content="1280">' . PHP_EOL;
+            echo '<meta property="og:video:height" content="720">' . PHP_EOL;
         }
 
         if ( self::$options['enable_twitter_cards'] === '1' && $video_id ) {

@@ -30,6 +30,9 @@
 /* Tiles */
 .stk-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; align-items: start; }
 .stk-span-2 { grid-column: span 2; }
+.stk-span-3 { grid-column: 1 / -1; }
+.stk-check-list { display: flex; flex-direction: column; gap: 6px; margin: 4px 0 8px; font-size: 13px; }
+.stk-check-list code { font-size: 11px; opacity: .7; }
 .stk-card { background: var(--stk-surface); border-radius: 10px; padding: 16px; box-shadow: 0 1px 3px rgba(0,0,0,.05); border: 1px solid var(--stk-border); min-width: 0; }
 .stk-card h3 { margin: 0 0 12px; padding-bottom: 10px; font-size: 12px; font-weight: 700; border-bottom: 1px solid var(--stk-border); text-transform: uppercase; color: var(--stk-muted); letter-spacing: .5px; }
 
@@ -190,7 +193,7 @@ p.stk-switch-desc, form > .stk-switch-desc { margin-bottom: 10px; }
     .stk-title { font-size: 17px; }
     .stk-banner { height: auto; margin: 0; }
     .stk-grid, .stk-section-grid, .stk-field-row, .stk-protection-list { grid-template-columns: 1fr; }
-    .stk-span-2 { grid-column: auto; }
+    .stk-span-2, .stk-span-3 { grid-column: auto; }
     .stk-protection-item:nth-last-child(2) { border-bottom: 1px solid #eef2f7; }
     .stk-status-main { align-items: flex-start; }
     .stk-score { width: 88px; height: 88px; flex-basis: 88px; }

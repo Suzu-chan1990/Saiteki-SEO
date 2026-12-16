@@ -31,6 +31,9 @@ class Saiteki_Sitemap {
 
         // The cached index (file count + lastmod per file) is rebuilt after content changes.
         add_action( 'save_post', array( __CLASS__, 'flush_on_save' ), 99, 2 );
+        add_action( 'updated_post_meta', array( __CLASS__, 'flush_on_meta' ), 10, 3 );
+        add_action( 'added_post_meta', array( __CLASS__, 'flush_on_meta' ), 10, 3 );
+        add_action( 'deleted_post_meta', array( __CLASS__, 'flush_on_meta' ), 10, 3 );
         add_action( 'deleted_post', array( __CLASS__, 'flush_index_cache' ) );
     }
 
@@ -175,8 +178,28 @@ class Saiteki_Sitemap {
     // -----------------------------------------------------------------
 
     public static function flush_on_save( $post_id, $post ) {
-        if ( ! $post instanceof WP_Post || ! in_array( $post->post_type, array( 'post', 'page' ), true ) ) return;
+        if ( ! $post instanceof WP_Post ) return;
+        if ( $post->post_type !== 'page' && ! in_array( $post->post_type, Saiteki_Core::post_types( self::opts( null ) ), true ) ) return;
         self::flush_index_cache();
+    }
+
+    /**
+     * The editor fields "noindex" and "leave out of the sitemap" change the file contents.
+     */
+    public static function flush_on_meta( $meta_ids, $object_id, $meta_key ) {
+        if ( $meta_key === Saiteki_Core::META_NOINDEX || $meta_key === Saiteki_Core::META_NO_SITEMAP ) {
+            self::flush_index_cache();
+        }
+    }
+
+    /**
+     * SQL list of the content types, ready for "post_type IN (...)". Values are prepared.
+     */
+    private static function types_sql(): string {
+        global $wpdb;
+        $types = Saiteki_Core::post_types( self::opts( null ) );
+        // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare
+        return $wpdb->prepare( implode( ',', array_fill( 0, count( $types ), '%s' ) ), $types );
     }
 
     public static function flush_index_cache() {
@@ -195,6 +218,7 @@ class Saiteki_Sitemap {
             SAITEKI_VERSION, home_url(), (string) get_option( 'permalink_structure' ),
             $o['sitemap_dir'], $o['sitemap_index'], $o['sitemap_prefix'], $o['sitemap_limit'],
             $o['sitemap_pages'], $o['sitemap_categories'], $o['sitemap_images'], $o['sitemap_videos'],
+            $o['sitemap_style'] ?? '1', implode( ',', Saiteki_Core::post_types( $o ) ),
             $seed,
         ) ) ) . '"';
 
@@ -215,6 +239,16 @@ class Saiteki_Sitemap {
     /**
      * Escapes text for XML (titles in the database may contain HTML entities).
      */
+    /**
+     * Processing instruction for the CSS view in the browser. CSS, not XSLT: browsers are
+     * removing XSLT, while CSS on XML keeps working. Crawlers ignore the line.
+     */
+    private static function stylesheet(): string {
+        if ( ( self::$o['sitemap_style'] ?? '1' ) !== '1' ) return '';
+        $href = add_query_arg( 'ver', SAITEKI_VERSION, SAITEKI_URL . 'css/sitemap.css' );
+        return '<?xml-stylesheet type="text/css" href="' . esc_url( $href ) . '"?>' . "\n";
+    }
+
     private static function x( $text ): string {
         return htmlspecialchars( Saiteki_Core::plain( $text ), ENT_XML1 | ENT_QUOTES, 'UTF-8' );
     }
@@ -231,7 +265,8 @@ class Saiteki_Sitemap {
     public static function total_posts(): int {
         global $wpdb;
         // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-        return (int) $wpdb->get_var( "SELECT COUNT(ID) FROM {$wpdb->posts} WHERE post_status = 'publish' AND post_type = 'post'" );
+        // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- types_sql() is prepared
+        return (int) $wpdb->get_var( "SELECT COUNT(ID) FROM {$wpdb->posts} WHERE post_status = 'publish' AND post_type IN (" . self::types_sql() . ')' );
     }
 
     public static function page_count( ?int $total = null ): int {
@@ -252,15 +287,16 @@ class Saiteki_Sitemap {
         }
 
         $pages = self::page_count();
+        $types = self::types_sql();
         $data  = array( 'limit' => $limit, 'pages_mod' => '', 'chunks' => array() );
 
         // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
         $data['pages_mod'] = self::w3c( $wpdb->get_var( "SELECT MAX(post_modified_gmt) FROM {$wpdb->posts} WHERE post_status = 'publish' AND post_type = 'page'" ) );
 
         for ( $i = 1; $i <= $pages; $i++ ) {
-            // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+            // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
             $mod = $wpdb->get_var( $wpdb->prepare(
-                "SELECT MAX(post_modified_gmt) FROM (SELECT post_modified_gmt FROM {$wpdb->posts} WHERE post_status = 'publish' AND post_type = 'post' ORDER BY ID ASC LIMIT %d OFFSET %d) AS chunk",
+                "SELECT MAX(post_modified_gmt) FROM (SELECT post_modified_gmt FROM {$wpdb->posts} WHERE post_status = 'publish' AND post_type IN ($types) ORDER BY ID ASC LIMIT %d OFFSET %d) AS chunk",
                 $limit, ( $i - 1 ) * $limit
             ) );
             $data['chunks'][ $i ] = self::w3c( $mod );
@@ -274,7 +310,7 @@ class Saiteki_Sitemap {
         $data = self::index_data();
         self::send_headers( 'index|' . md5( (string) wp_json_encode( $data ) ) );
 
-        echo '<?xml version="1.0" encoding="UTF-8"?>' . "\n";
+        echo '<?xml version="1.0" encoding="UTF-8"?>' . "\n" . self::stylesheet(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built with esc_url()
         echo '<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' . "\n";
 
         echo "<sitemap>\n<loc>" . esc_url( self::pages_url() ) . "</loc>\n";
@@ -298,7 +334,7 @@ class Saiteki_Sitemap {
      * Home page, static pages and non-empty categories (tag archives are noindex and left out).
      */
     private static function serve_pages() {
-        $xml  = '<?xml version="1.0" encoding="UTF-8"?>' . "\n";
+        $xml  = '<?xml version="1.0" encoding="UTF-8"?>' . "\n" . self::stylesheet();
         $xml .= '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' . "\n";
         $xml .= '<url><loc>' . esc_url( home_url( '/' ) ) . "</loc></url>\n";
 
@@ -315,6 +351,7 @@ class Saiteki_Sitemap {
             ) );
             foreach ( $pages as $p ) {
                 if ( $p->ID === $front_id ) continue; // already listed as home URL
+                if ( Saiteki_Core::is_hidden( (int) $p->ID ) ) continue;
                 $xml .= '<url><loc>' . esc_url( get_permalink( $p ) ) . '</loc>';
                 $lm   = self::w3c( $p->post_modified_gmt );
                 if ( $lm !== '' ) $xml .= '<lastmod>' . esc_html( $lm ) . '</lastmod>';
@@ -347,10 +384,12 @@ class Saiteki_Sitemap {
         $limit  = self::limit();
         $offset = ( $page - 1 ) * $limit;
 
+        $types  = self::types_sql();
+
         // One cheap query describes the whole file: used for the 404 decision and the ETag.
-        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
         $stat = $wpdb->get_row( $wpdb->prepare(
-            "SELECT COUNT(*) AS c, MAX(post_modified_gmt) AS m, MIN(ID) AS lo, MAX(ID) AS hi FROM (SELECT ID, post_modified_gmt FROM {$wpdb->posts} WHERE post_status = 'publish' AND post_type = 'post' ORDER BY ID ASC LIMIT %d OFFSET %d) AS chunk",
+            "SELECT COUNT(*) AS c, MAX(post_modified_gmt) AS m, MIN(ID) AS lo, MAX(ID) AS hi FROM (SELECT ID, post_modified_gmt FROM {$wpdb->posts} WHERE post_status = 'publish' AND post_type IN ($types) ORDER BY ID ASC LIMIT %d OFFSET %d) AS chunk",
             $limit, $offset
         ) );
         $count = $stat ? (int) $stat->c : 0;
@@ -360,9 +399,9 @@ class Saiteki_Sitemap {
 
         self::send_headers( 'chunk|' . $page . '|' . $count . '|' . ( $stat->m ?? '' ) . '|' . ( $stat->lo ?? '' ) . '|' . ( $stat->hi ?? '' ) );
 
-        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
         $ids = array_map( 'intval', (array) $wpdb->get_col( $wpdb->prepare(
-            "SELECT ID FROM {$wpdb->posts} WHERE post_status = 'publish' AND post_type = 'post' ORDER BY ID ASC LIMIT %d OFFSET %d",
+            "SELECT ID FROM {$wpdb->posts} WHERE post_status = 'publish' AND post_type IN ($types) ORDER BY ID ASC LIMIT %d OFFSET %d",
             $limit, $offset
         ) ) );
 
@@ -371,7 +410,7 @@ class Saiteki_Sitemap {
         // Term caches are only needed when the permalink contains the category.
         $need_terms  = str_contains( (string) get_option( 'permalink_structure' ), '%category%' );
 
-        echo '<?xml version="1.0" encoding="UTF-8"?>' . "\n";
+        echo '<?xml version="1.0" encoding="UTF-8"?>' . "\n" . self::stylesheet(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built with esc_url()
         echo '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"';
         if ( $with_images ) echo ' xmlns:image="http://www.google.com/schemas/sitemap-image/1.1"';
         if ( $with_videos ) echo ' xmlns:video="http://www.google.com/schemas/sitemap-video/1.1"';
@@ -394,7 +433,7 @@ class Saiteki_Sitemap {
 
             foreach ( $batch as $id ) {
                 $p = get_post( $id );
-                if ( ! $p instanceof WP_Post || $p->post_password !== '' ) continue;
+                if ( ! $p instanceof WP_Post || $p->post_password !== '' || Saiteki_Core::is_hidden( $id ) ) continue;
                 self::render_post( $p, $with_images, $with_videos );
             }
 
@@ -411,6 +450,7 @@ class Saiteki_Sitemap {
     private static function render_post( WP_Post $p, bool $with_images, bool $with_videos ) {
         $image_url = ( $with_images || $with_videos ) ? get_the_post_thumbnail_url( $p->ID, 'full' ) : false;
         $video_id  = '';
+        $video     = array();
         if ( $with_videos ) {
             $video    = Saiteki_Core::video( $p->ID );
             $video_id = (string) $video['video_id'];
@@ -434,6 +474,17 @@ class Saiteki_Sitemap {
             echo '    <video:title>' . self::x( $p->post_title ) . "</video:title>\n"; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
             echo '    <video:description>' . self::x( wp_html_excerpt( Saiteki_Core::plain( $desc ), 2000 ) ) . "</video:description>\n"; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
             echo '    <video:player_loc>' . esc_url( 'https://www.youtube.com/embed/' . rawurlencode( $video_id ) ) . "</video:player_loc>\n";
+            $seconds = Saiteki_Core::duration_seconds( (string) ( $video['duration'] ?? '' ) );
+            if ( $seconds > 0 && $seconds <= 28800 ) { // Google accepts 1 second to 8 hours
+                echo '    <video:duration>' . esc_html( (string) $seconds ) . "</video:duration>\n";
+            }
+            $published = self::w3c( $p->post_date_gmt );
+            if ( $published !== '' ) {
+                echo '    <video:publication_date>' . esc_html( $published ) . "</video:publication_date>\n";
+            }
+            if ( ! empty( $video['live_start'] ) && strtotime( (string) $video['live_start'] ) ) {
+                echo "    <video:live>yes</video:live>\n";
+            }
             echo "  </video:video>\n";
         }
 

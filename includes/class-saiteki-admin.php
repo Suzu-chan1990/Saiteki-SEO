@@ -77,10 +77,11 @@ class Saiteki_Admin {
             'indexing' => array(
                 'title' => __( 'Instant Indexing', 'saiteki' ),
                 'icon'  => 'dashicons-update',
-                'desc'  => __( 'IndexNow, Google Indexing API with key rotation, Hydro bridge', 'saiteki' ),
+                'desc'  => __( 'IndexNow, Google Indexing API with key rotation, request log, Hydro bridge', 'saiteki' ),
                 'tabs'  => array(
                     'indexing' => __( 'IndexNow', 'saiteki' ),
                     'google'   => __( 'Google Indexing API', 'saiteki' ),
+                    'log'      => __( 'Log', 'saiteki' ),
                     'hydro'    => __( 'Hydro Bridge', 'saiteki' ),
                 ),
             ),
@@ -100,8 +101,8 @@ class Saiteki_Admin {
     // AJAX
     // =================================================================
 
+    /** Capability check for the AJAX handlers. The nonce is verified in each handler itself. */
     private static function ajax_guard() {
-        check_ajax_referer( self::NONCE, 'nonce' );
         if ( ! current_user_can( 'manage_options' ) ) {
             wp_send_json_error( array( 'message' => __( 'You are not allowed to do this.', 'saiteki' ) ), 403 );
         }
@@ -109,6 +110,7 @@ class Saiteki_Admin {
 
     /** Instant-saving switches. */
     public static function ajax_toggle() {
+        check_ajax_referer( self::NONCE, 'nonce' );
         self::ajax_guard();
 
         $key = isset( $_POST['key'] ) ? sanitize_key( wp_unslash( $_POST['key'] ) ) : '';
@@ -116,7 +118,7 @@ class Saiteki_Admin {
             wp_send_json_error( array( 'message' => __( 'Unknown setting.', 'saiteki' ) ), 400 );
         }
 
-        $value = ( isset( $_POST['val'] ) && '1' === $_POST['val'] ) ? '1' : '0';
+        $value = ( isset( $_POST['val'] ) && '1' === sanitize_text_field( wp_unslash( $_POST['val'] ) ) ) ? '1' : '0';
         Saiteki_Core::update_options( array( $key => $value ) );
 
         if ( str_starts_with( $key, 'sitemap_' ) ) {
@@ -131,6 +133,7 @@ class Saiteki_Admin {
 
     /** Forms. */
     public static function ajax_save() {
+        check_ajax_referer( self::NONCE, 'nonce' );
         self::ajax_guard();
 
         $section = isset( $_POST['section'] ) ? sanitize_key( wp_unslash( $_POST['section'] ) ) : '';
@@ -174,6 +177,17 @@ class Saiteki_Admin {
                 wp_send_json_success( array( 'message' => __( 'Saved', 'saiteki' ), 'reload' => $limit !== (int) $options['sitemap_limit'] ) );
                 break;
 
+            case 'post_types':
+                $raw   = isset( $_POST['post_types'] ) ? (array) wp_unslash( $_POST['post_types'] ) : array(); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- every entry is sanitized below
+                $types = array_values( array_intersect( array_map( 'sanitize_key', $raw ), array_keys( Saiteki_Core::available_post_types() ) ) );
+                if ( empty( $types ) ) {
+                    wp_send_json_error( array( 'message' => __( 'Choose at least one content type.', 'saiteki' ) ), 400 );
+                }
+                Saiteki_Core::update_options( array( 'post_types' => $types ) );
+                delete_transient( Saiteki_Sitemap::INDEX_CACHE );
+                wp_send_json_success( array( 'message' => __( 'Saved', 'saiteki' ), 'reload' => true ) );
+                break;
+
             case 'titles':
                 $suffix = isset( $_POST['title_suffix'] ) ? sanitize_text_field( wp_unslash( $_POST['title_suffix'] ) ) : '';
                 Saiteki_Core::update_options( array( 'title_suffix' => mb_substr( $suffix, 0, 80 ) ) );
@@ -181,9 +195,15 @@ class Saiteki_Admin {
                 break;
 
             case 'google_keys':
+                if ( Saiteki_Indexing::keys_from_file() ) {
+                    wp_send_json_error( array( 'message' => __( 'The keys are read from the file named in wp-config.php (SAITEKI_GOOGLE_KEYS_FILE) and cannot be changed here.', 'saiteki' ) ), 400 );
+                }
                 // wp_unslash() exactly once and no text sanitizing: the "\n" escapes inside private keys must survive.
                 $raw = isset( $_POST['google_keys'] ) ? (string) wp_unslash( $_POST['google_keys'] ) : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
-                $add = isset( $_POST['google_mode'] ) && 'add' === $_POST['google_mode'];
+                if ( strlen( $raw ) > Saiteki_Indexing::MAX_KEY_INPUT ) {
+                    wp_send_json_error( array( 'message' => __( 'The input is larger than 1 MB. Nothing was saved.', 'saiteki' ) ), 400 );
+                }
+                $add = isset( $_POST['google_mode'] ) && 'add' === sanitize_key( wp_unslash( $_POST['google_mode'] ) );
 
                 list( $valid, $skipped ) = Saiteki_Indexing::parse_google_input( $raw );
                 if ( empty( $valid ) ) {
@@ -217,6 +237,7 @@ class Saiteki_Admin {
 
     /** Buttons. */
     public static function ajax_action() {
+        check_ajax_referer( self::NONCE, 'nonce' );
         self::ajax_guard();
 
         $do  = isset( $_POST['do'] ) ? sanitize_key( wp_unslash( $_POST['do'] ) ) : '';
@@ -257,7 +278,7 @@ class Saiteki_Admin {
                 break;
 
             case 'indexnow_test':
-                $response = Saiteki_Indexing::ping_indexnow( home_url( '/' ), true );
+                $response = Saiteki_Indexing::ping_indexnow( home_url( '/' ), 'test' );
                 if ( null === $response ) {
                     wp_send_json_error( array( 'message' => __( 'No IndexNow key available.', 'saiteki' ) ) );
                 }
@@ -291,6 +312,9 @@ class Saiteki_Admin {
                 break;
 
             case 'google_remove':
+                if ( Saiteki_Indexing::keys_from_file() ) {
+                    wp_send_json_error( array( 'message' => __( 'The keys come from a file and cannot be changed here.', 'saiteki' ) ) );
+                }
                 $keys = Saiteki_Indexing::get_google_keys();
                 if ( ! isset( $keys[ $pos ] ) ) {
                     wp_send_json_error( array( 'message' => __( 'This key does not exist any more.', 'saiteki' ) ) );
@@ -302,11 +326,19 @@ class Saiteki_Admin {
                 break;
 
             case 'google_clear':
+                if ( Saiteki_Indexing::keys_from_file() ) {
+                    wp_send_json_error( array( 'message' => __( 'The keys come from a file and cannot be changed here.', 'saiteki' ) ) );
+                }
                 foreach ( Saiteki_Indexing::get_google_keys() as $sa ) {
                     delete_transient( 'saiteki_gtoken_' . md5( (string) ( $sa['client_email'] ?? '' ) ) );
                 }
                 Saiteki_Indexing::save_google_keys( array() );
                 wp_send_json_success( array( 'message' => __( 'All Google keys were removed.', 'saiteki' ), 'reload' => true ) );
+                break;
+
+            case 'log_clear':
+                Saiteki_Indexing::clear_log();
+                wp_send_json_success( array( 'message' => __( 'Log cleared.', 'saiteki' ), 'reload' => true ) );
                 break;
 
             case 'health_refresh':
@@ -334,17 +366,20 @@ class Saiteki_Admin {
         $cached = get_transient( 'saiteki_health' );
         if ( is_array( $cached ) ) return $cached;
 
-        $data = array( 'thumbs' => null, 'desc' => null, 'time' => time() );
+        $data  = array( 'thumbs' => null, 'desc' => null, 'time' => time() );
+        $types = Saiteki_Core::post_types( $o );
+        $in    = implode( ',', array_fill( 0, count( $types ), '%s' ) );
 
         if ( $o['enable_health_thumbs'] === '1' ) {
             // Published posts without a featured image.
-            // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-            $data['thumbs'] = (int) $wpdb->get_var( "SELECT COUNT(p.ID) FROM {$wpdb->posts} p LEFT JOIN {$wpdb->postmeta} pm ON (p.ID = pm.post_id AND pm.meta_key = '_thumbnail_id') WHERE p.post_type = 'post' AND p.post_status = 'publish' AND pm.meta_id IS NULL" );
+            // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare
+            $data['thumbs'] = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(p.ID) FROM {$wpdb->posts} p LEFT JOIN {$wpdb->postmeta} pm ON (p.ID = pm.post_id AND pm.meta_key = '_thumbnail_id') WHERE p.post_type IN ($in) AND p.post_status = 'publish' AND pm.meta_id IS NULL", $types ) );
         }
         if ( $o['enable_health_desc'] === '1' ) {
             // Published posts with very short content and excerpt.
-            // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-            $data['desc'] = (int) $wpdb->get_var( "SELECT COUNT(ID) FROM {$wpdb->posts} WHERE post_type = 'post' AND post_status = 'publish' AND CHAR_LENGTH(post_content) < 100 AND CHAR_LENGTH(post_excerpt) < 100" );
+            // Posts with their own description from the editor are fine.
+            // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare
+            $data['desc'] = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(p.ID) FROM {$wpdb->posts} p LEFT JOIN {$wpdb->postmeta} pm ON (p.ID = pm.post_id AND pm.meta_key = %s) WHERE p.post_type IN ($in) AND p.post_status = 'publish' AND CHAR_LENGTH(p.post_content) < 100 AND CHAR_LENGTH(p.post_excerpt) < 100 AND pm.meta_id IS NULL", array_merge( array( Saiteki_Core::META_DESC ), $types ) ) );
         }
 
         set_transient( 'saiteki_health', $data, 15 * MINUTE_IN_SECONDS );
@@ -372,6 +407,8 @@ class Saiteki_Admin {
         $conflicts = self::conflicts();
         $key_ok    = Saiteki_Indexing::indexnow_key() !== '';
         $keys_bad  = Saiteki_Indexing::google_keys_unreadable();
+        $file_err  = Saiteki_Indexing::key_file_error();
+        $file_open = Saiteki_Indexing::key_file_in_webroot();
 
         $checks = array(
             array( 20, '1' === (string) get_option( 'blog_public' ), 'important', __( 'Search engines are blocked', 'saiteki' ), __( 'Settings > Reading discourages search engines from indexing this site. Nothing else matters until this is switched off.', 'saiteki' ), admin_url( 'options-reading.php' ), __( 'Open Reading settings', 'saiteki' ) ),
@@ -384,6 +421,9 @@ class Saiteki_Admin {
             array( 10, $o['enable_api_indexing'] === '1', 'recommended', __( 'Enable instant indexing', 'saiteki' ), __( 'New videos are reported to search engines the moment they are published.', 'saiteki' ), self::url( 'indexing' ), __( 'Review indexing', 'saiteki' ) ),
             array( 5, $key_ok, 'recommended', __( 'IndexNow key is missing', 'saiteki' ), __( 'Generate a new key so IndexNow requests can be verified.', 'saiteki' ), self::url( 'indexing' ), __( 'Review IndexNow', 'saiteki' ) ),
             array( 5, ! $keys_bad, 'important', __( 'Google keys cannot be decrypted', 'saiteki' ), __( 'The stored keys were encrypted with different wp-config.php salts. Paste the service account JSON files again.', 'saiteki' ), self::url( 'google' ), __( 'Review keys', 'saiteki' ) ),
+            array( 0, $file_err === '', 'important', __( 'Google key file has a problem', 'saiteki' ), $file_err, self::url( 'google' ), __( 'Review keys', 'saiteki' ) ),
+            array( 0, ! $file_open, 'important', __( 'Google key file inside the WordPress directory', 'saiteki' ), __( 'The web server might deliver the file to anyone. Move it to a folder outside the web root and update SAITEKI_GOOGLE_KEYS_FILE.', 'saiteki' ), self::url( 'google' ), __( 'Review keys', 'saiteki' ) ),
+            array( 0, $o['noindex_search'] === '1', 'recommended', __( 'Search results can be indexed', 'saiteki' ), __( 'Spammers link to search URLs with their own text. Set search results and 404 pages to noindex.', 'saiteki' ), self::url( 'meta' ), __( 'Review crawling', 'saiteki' ) ),
         );
 
         $score = 0;
@@ -522,6 +562,7 @@ class Saiteki_Admin {
                     case 'schema':          self::tab_schema( $o ); break;
                     case 'indexing':        self::tab_indexnow( $o ); break;
                     case 'google':          self::tab_google( $o ); break;
+                    case 'log':             self::tab_log( $o ); break;
                     case 'hydro':           self::tab_hydro( $o ); break;
                     case 'health':          self::tab_health( $o ); break;
                     case 'system':          self::tab_system( $o ); break;
@@ -635,8 +676,9 @@ class Saiteki_Admin {
             </div>
             <div class="stk-metric">
                 <div class="stk-metric-label"><?php esc_html_e( 'Google keys', 'saiteki' ); ?></div>
-                <div class="stk-metric-value"><?php echo esc_html( number_format_i18n( (int) $o['google_key_count'] ) ); ?></div>
-                <div class="stk-metric-note"><?php echo (int) $o['google_key_count'] > 1 ? esc_html__( 'Rotation active', 'saiteki' ) : esc_html__( 'Indexing API', 'saiteki' ); ?></div>
+                <?php $key_count = Saiteki_Indexing::google_key_count(); ?>
+                <div class="stk-metric-value"><?php echo esc_html( number_format_i18n( $key_count ) ); ?></div>
+                <div class="stk-metric-note"><?php echo $key_count > 1 ? esc_html__( 'Rotation active', 'saiteki' ) : esc_html__( 'Indexing API', 'saiteki' ); ?></div>
             </div>
             <div class="stk-metric">
                 <div class="stk-metric-label"><?php esc_html_e( 'IndexNow', 'saiteki' ); ?></div>
@@ -785,14 +827,28 @@ class Saiteki_Admin {
         <div class="stk-grid">
             <div class="stk-card">
                 <h3><?php esc_html_e( 'Media Extensions', 'saiteki' ); ?></h3>
-                <?php self::toggle( $o, 'sitemap_videos', __( 'Video entries', 'saiteki' ), __( 'Adds title, description, thumbnail and player URL for every post with a video.', 'saiteki' ) ); ?>
+                <?php self::toggle( $o, 'sitemap_videos', __( 'Video entries', 'saiteki' ), __( 'Adds title, description, thumbnail, player URL, duration and publication date for every post with a video. Livestreams are marked as live.', 'saiteki' ) ); ?>
                 <?php self::toggle( $o, 'sitemap_images', __( 'Image entries', 'saiteki' ), __( 'Adds the featured image of every post.', 'saiteki' ) ); ?>
+                <?php self::toggle( $o, 'sitemap_style', __( 'Readable in the browser', 'saiteki' ), __( 'Links a small stylesheet, so the files are easy to read when opened in a browser. Search engines ignore it.', 'saiteki' ) ); ?>
+            </div>
+            <div class="stk-card">
+                <h3><?php esc_html_e( 'Content Types', 'saiteki' ); ?></h3>
+                <form class="stk-form" data-stk-section="post_types">
+                    <div class="stk-check-list">
+                        <?php $chosen = Saiteki_Core::post_types( $o ); ?>
+                        <?php foreach ( Saiteki_Core::available_post_types() as $slug => $label ) : ?>
+                            <label><input type="checkbox" name="post_types[]" value="<?php echo esc_attr( $slug ); ?>" <?php checked( in_array( $slug, $chosen, true ) ); ?>> <?php echo esc_html( $label ); ?> <code><?php echo esc_html( $slug ); ?></code></label>
+                        <?php endforeach; ?>
+                    </div>
+                    <span class="stk-switch-desc"><?php esc_html_e( 'Handled like posts: sitemap post files, meta tags, VideoObject schema, instant indexing and the Hydro bridge. Pages always go into the pages file.', 'saiteki' ); ?></span>
+                    <div class="stk-actions"><button type="submit" class="button button-primary"><?php esc_html_e( 'Save', 'saiteki' ); ?></button></div>
+                </form>
             </div>
             <div class="stk-card">
                 <h3><?php esc_html_e( 'Pages File', 'saiteki' ); ?></h3>
                 <?php self::toggle( $o, 'sitemap_pages', __( 'Static pages', 'saiteki' ), __( 'Published pages without a password.', 'saiteki' ) ); ?>
                 <?php self::toggle( $o, 'sitemap_categories', __( 'Categories', 'saiteki' ), __( 'Category archives that contain at least one post.', 'saiteki' ) ); ?>
-                <div class="stk-mini-text"><?php esc_html_e( 'The home page is always listed. Tag archives are left out.', 'saiteki' ); ?></div>
+                <div class="stk-mini-text"><?php esc_html_e( 'The home page is always listed. Tag archives are left out, and so is everything marked "noindex" or "leave out of the sitemap" in the editor.', 'saiteki' ); ?></div>
             </div>
             <div class="stk-card">
                 <h3><?php esc_html_e( 'File Size', 'saiteki' ); ?></h3>
@@ -827,6 +883,13 @@ class Saiteki_Admin {
             <div class="stk-card">
                 <h3><?php esc_html_e( 'Crawling', 'saiteki' ); ?></h3>
                 <?php self::toggle( $o, 'noindex_tags', __( 'Noindex tag archives', 'saiteki' ), __( 'Tag archives get "noindex, follow", so the crawl budget goes to the videos.', 'saiteki' ) ); ?>
+                <?php self::toggle( $o, 'noindex_search', __( 'Noindex search results and 404 pages', 'saiteki' ), __( 'Protects against search spam: others cannot get their text indexed on your domain through search URLs.', 'saiteki' ) ); ?>
+                <?php self::toggle( $o, 'noindex_date', __( 'Noindex date archives', 'saiteki' ), __( 'Year, month and day archives repeat the posts of other pages.', 'saiteki' ) ); ?>
+                <?php self::toggle( $o, 'noindex_author', __( 'Noindex author archives', 'saiteki' ), __( 'Useful when a single author writes everything: the author archive then repeats the home page.', 'saiteki' ) ); ?>
+            </div>
+            <div class="stk-card">
+                <h3><?php esc_html_e( 'Per Post', 'saiteki' ); ?></h3>
+                <div class="stk-mini-text"><?php esc_html_e( 'The editor shows a "Saiteki SEO" box for every handled content type and for pages: own meta description, noindex, leave out of the sitemap. Without an own description, the excerpt or the start of the content is used.', 'saiteki' ); ?></div>
             </div>
             <?php $conflicts = self::conflicts(); ?>
             <?php if ( ! empty( $conflicts ) ) : ?>
@@ -844,7 +907,7 @@ class Saiteki_Admin {
         <div class="stk-grid">
             <div class="stk-card">
                 <h3><?php esc_html_e( 'Structured Data', 'saiteki' ); ?></h3>
-                <?php self::toggle( $o, 'enable_schema', __( 'JSON-LD schema', 'saiteki' ), __( 'VideoObject and BreadcrumbList on posts, ItemList on the home page and on categories.', 'saiteki' ) ); ?>
+                <?php self::toggle( $o, 'enable_schema', __( 'JSON-LD schema', 'saiteki' ), __( 'VideoObject and BreadcrumbList on posts, ItemList on the home page and on categories, WebSite and Organization on the home page (site name and site icon as logo).', 'saiteki' ) ); ?>
             </div>
             <div class="stk-card">
                 <h3><?php esc_html_e( 'Titles', 'saiteki' ); ?></h3>
@@ -852,7 +915,7 @@ class Saiteki_Admin {
                 <form class="stk-form" data-stk-section="titles">
                     <label class="stk-field-label" for="stk-title-suffix"><?php esc_html_e( 'Title suffix', 'saiteki' ); ?></label>
                     <input type="text" id="stk-title-suffix" name="title_suffix" class="stk-form-input" maxlength="80" value="<?php echo esc_attr( $o['title_suffix'] ); ?>">
-                    <span class="stk-switch-desc"><?php esc_html_e( '{year} is replaced by the current year. Example: "Video {year}".', 'saiteki' ); ?></span>
+                    <span class="stk-switch-desc"><?php esc_html_e( '{year} is replaced by the current year, {post_year} by the year the post was published. Example: "Video {post_year}".', 'saiteki' ); ?></span>
                     <div class="stk-actions"><button type="submit" class="button button-primary"><?php esc_html_e( 'Save', 'saiteki' ); ?></button></div>
                 </form>
             </div>
@@ -870,7 +933,9 @@ class Saiteki_Admin {
         <div class="stk-grid">
             <div class="stk-card">
                 <h3><?php esc_html_e( 'Instant Indexing', 'saiteki' ); ?></h3>
-                <?php self::toggle( $o, 'enable_api_indexing', __( 'Report new posts', 'saiteki' ), __( 'Master switch for IndexNow and the Google Indexing API. A post is reported once, when it is published. IndexNow receives all posts of one request or import run in a single batch.', 'saiteki' ) ); ?>
+                <?php self::toggle( $o, 'enable_api_indexing', __( 'Report new posts', 'saiteki' ), __( 'Master switch for IndexNow and the Google Indexing API. IndexNow receives all URLs of one request or import run in a single batch.', 'saiteki' ) ); ?>
+                <?php self::toggle( $o, 'indexnow_updates', __( 'Report changed posts to IndexNow', 'saiteki' ), __( 'When the title, text or excerpt changes, at most once a day per post. A changed URL is always reported, together with the old one.', 'saiteki' ) ); ?>
+                <?php self::toggle( $o, 'indexnow_deletions', __( 'Report removed posts to IndexNow', 'saiteki' ), __( 'Trashed, deleted or unpublished posts, so dead videos leave the index sooner.', 'saiteki' ) ); ?>
             </div>
             <div class="stk-card stk-span-2">
                 <h3><?php esc_html_e( 'IndexNow', 'saiteki' ); ?></h3>
@@ -894,14 +959,29 @@ class Saiteki_Admin {
     private static function tab_google( array $o ) {
         $keys       = Saiteki_Indexing::get_google_keys();
         $unreadable = Saiteki_Indexing::google_keys_unreadable();
+        $from_file  = Saiteki_Indexing::keys_from_file();
+        $file_error = Saiteki_Indexing::key_file_error();
         $total      = count( $keys );
         $pointer    = $total > 0 ? ( (int) saiteki_get_setting( 'saiteki_google_key_index', 0 ) ) % $total : 0;
         ?>
         <div class="stk-grid">
+            <div class="stk-card">
+                <h3><?php esc_html_e( 'What Google Gets', 'saiteki' ); ?></h3>
+                <?php self::toggle( $o, 'google_live_only', __( 'Only livestreams', 'saiteki' ), __( 'Google\'s Indexing API is officially meant for pages with a livestream (BroadcastEvent) or a job posting. When on, only posts with a known livestream start time are reported. Saves quota.', 'saiteki' ) ); ?>
+                <div class="stk-mini-text"><?php esc_html_e( 'When off, every new post with a video is reported. Posts marked "noindex" or "leave out of the sitemap" are never reported.', 'saiteki' ); ?></div>
+            </div>
             <div class="stk-card stk-span-2">
                 <h3><?php esc_html_e( 'Stored Keys', 'saiteki' ); ?></h3>
                 <?php self::module_off_notice( $o['enable_api_indexing'] === '1', 'indexing', __( 'Instant indexing is switched off, the keys are not used.', 'saiteki' ) ); ?>
-                <?php if ( $unreadable ) : ?>
+                <?php if ( $from_file ) : ?>
+                    <div class="stk-note"><?php esc_html_e( 'Source: key file from wp-config.php (SAITEKI_GOOGLE_KEYS_FILE). The keys are not stored in the database and can only be changed in the file.', 'saiteki' ); ?></div>
+                    <?php if ( Saiteki_Indexing::key_file_in_webroot() ) : ?>
+                        <div class="stk-note stk-note-warn"><?php esc_html_e( 'The key file lies inside the WordPress directory. The web server might deliver it to anyone: move it to a folder outside the web root.', 'saiteki' ); ?></div>
+                    <?php endif; ?>
+                <?php endif; ?>
+                <?php if ( $file_error !== '' ) : ?>
+                    <div class="stk-note stk-note-warn"><?php echo esc_html( $file_error ); ?></div>
+                <?php elseif ( $unreadable ) : ?>
                     <div class="stk-note stk-note-warn"><?php esc_html_e( 'Keys are stored but cannot be decrypted: the wp-config.php salts have changed since they were saved. Paste the service account JSON files again.', 'saiteki' ); ?></div>
                 <?php elseif ( 0 === $total ) : ?>
                     <div class="stk-muted"><?php esc_html_e( 'No keys stored yet. The Google Indexing API is not used.', 'saiteki' ); ?></div>
@@ -917,7 +997,7 @@ class Saiteki_Admin {
                                 <td><?php if ( $i === $pointer && $total > 1 ) : ?><span class="stk-pill good"><?php esc_html_e( 'Next', 'saiteki' ); ?></span><?php endif; ?></td>
                                 <td class="stk-table-actions">
                                     <?php self::action_button( 'google_test', __( 'Test', 'saiteki' ), array( 'mini' => true, 'pos' => $i, 'result' => 'stk-google-result' ) ); ?>
-                                    <?php self::action_button( 'google_remove', __( 'Remove', 'saiteki' ), array( 'mini' => true, 'danger' => true, 'pos' => $i, 'confirm' => __( 'Remove this key?', 'saiteki' ) ) ); ?>
+                                    <?php if ( ! $from_file ) self::action_button( 'google_remove', __( 'Remove', 'saiteki' ), array( 'mini' => true, 'danger' => true, 'pos' => $i, 'confirm' => __( 'Remove this key?', 'saiteki' ) ) ); ?>
                                 </td>
                             </tr>
                         <?php endforeach; ?>
@@ -925,12 +1005,14 @@ class Saiteki_Admin {
                     </table>
                     <div class="stk-actions">
                         <span id="stk-google-result" class="stk-result"></span>
-                        <?php self::action_button( 'google_clear', __( 'Remove all keys', 'saiteki' ), array( 'mini' => true, 'danger' => true, 'confirm' => __( 'Remove all Google keys?', 'saiteki' ) ) ); ?>
+                        <?php if ( ! $from_file ) self::action_button( 'google_clear', __( 'Remove all keys', 'saiteki' ), array( 'mini' => true, 'danger' => true, 'confirm' => __( 'Remove all Google keys?', 'saiteki' ) ) ); ?>
                     </div>
                     <div class="stk-mini-text"><?php esc_html_e( 'Rotation: every published post uses the next key in the list (round robin), so the daily quota of each key is spread evenly. The private keys are stored encrypted (AES-256-GCM) and are never shown again.', 'saiteki' ); ?></div>
                 <?php endif; ?>
             </div>
 
+            <?php if ( $from_file ) : ?>
+            <?php else : ?>
             <div class="stk-card stk-span-2">
                 <h3><?php esc_html_e( 'Add Keys', 'saiteki' ); ?></h3>
                 <form class="stk-form" data-stk-section="google_keys">
@@ -942,6 +1024,44 @@ class Saiteki_Admin {
                     </div>
                     <div class="stk-actions"><button type="submit" class="button button-primary"><?php esc_html_e( 'Save keys', 'saiteki' ); ?></button></div>
                 </form>
+            </div>
+            <div class="stk-card">
+                <h3><?php esc_html_e( 'Key File (optional)', 'saiteki' ); ?></h3>
+                <div class="stk-mini-text"><?php esc_html_e( 'Keep the private keys out of the database: put the JSON files into one file outside the web root and name it in wp-config.php. The keys pasted here are then no longer used.', 'saiteki' ); ?></div>
+                <code class="stk-url">define( 'SAITEKI_GOOGLE_KEYS_FILE', '/path/outside/webroot/saiteki-keys.json' );</code>
+            </div>
+            <?php endif; ?>
+        </div>
+        <?php
+    }
+
+    private static function tab_log( array $o ) {
+        $log = Saiteki_Indexing::get_log();
+        ?>
+        <div class="stk-grid">
+            <div class="stk-card stk-span-3">
+                <h3><?php esc_html_e( 'Latest Requests', 'saiteki' ); ?></h3>
+                <?php if ( empty( $log ) ) : ?>
+                    <div class="stk-muted"><?php esc_html_e( 'No requests yet. Every request to IndexNow and Google is listed here (the latest 100).', 'saiteki' ); ?></div>
+                <?php else : ?>
+                    <table class="stk-table">
+                        <thead><tr><th><?php esc_html_e( 'Time', 'saiteki' ); ?></th><th><?php esc_html_e( 'Service', 'saiteki' ); ?></th><th><?php esc_html_e( 'URL', 'saiteki' ); ?></th><th><?php esc_html_e( 'Result', 'saiteki' ); ?></th><th><?php esc_html_e( 'Key', 'saiteki' ); ?></th></tr></thead>
+                        <tbody>
+                        <?php foreach ( $log as $e ) : ?>
+                            <?php $ok = Saiteki_Indexing::ok_code( (int) $e['code'] ); ?>
+                            <tr>
+                                <td><?php echo esc_html( wp_date( 'Y-m-d H:i', (int) $e['t'] ) ); ?><?php if ( ! empty( $e['source'] ) && 'auto' !== $e['source'] ) : ?> <span class="stk-pill"><?php echo esc_html( (string) $e['source'] ); ?></span><?php endif; ?></td>
+                                <td><?php echo esc_html( 'google' === $e['service'] ? 'Google' : 'IndexNow' ); ?></td>
+                                <td><code><?php echo esc_html( (string) $e['url'] ); ?></code><?php if ( (int) $e['count'] > 1 ) : ?> <span class="stk-mini-text"><?php echo esc_html( sprintf( /* translators: %d: number of further URLs */ _n( '+%d more', '+%d more', (int) $e['count'] - 1, 'saiteki' ), (int) $e['count'] - 1 ) ); ?></span><?php endif; ?></td>
+                                <td><span class="stk-pill <?php echo $ok ? 'good' : 'bad'; ?>"><?php echo esc_html( (int) $e['code'] > 0 ? 'HTTP ' . (int) $e['code'] : __( 'Error', 'saiteki' ) ); ?></span> <?php echo esc_html( (string) $e['message'] ); ?></td>
+                                <td><?php echo esc_html( (string) $e['account'] ); ?></td>
+                            </tr>
+                        <?php endforeach; ?>
+                        </tbody>
+                    </table>
+                    <div class="stk-actions"><?php self::action_button( 'log_clear', __( 'Clear log', 'saiteki' ), array( 'mini' => true, 'danger' => true, 'confirm' => __( 'Clear the log?', 'saiteki' ) ) ); ?></div>
+                <?php endif; ?>
+                <div class="stk-mini-text"><?php esc_html_e( 'HTTP 429 at Google means the daily quota of that key is used up. Also available in WP-CLI: wp saiteki log list', 'saiteki' ); ?></div>
             </div>
         </div>
         <?php
@@ -1000,6 +1120,8 @@ class Saiteki_Admin {
             __( 'Settings table', 'saiteki' )          => $wpdb->prefix . 'saiteki_settings' . ( saiteki_table_ready() ? '' : ' (' . __( 'missing', 'saiteki' ) . ')' ),
             __( 'Autoloaded settings', 'saiteki' )     => size_format( strlen( (string) maybe_serialize( $mirror ) ) ) ?: '0 B',
             __( 'Encrypted Google keys (not autoloaded)', 'saiteki' ) => is_string( $cold ) && $cold !== '' ? size_format( strlen( $cold ) ) : '-',
+            __( 'Google keys source', 'saiteki' )      => Saiteki_Indexing::keys_from_file() ? __( 'Key file (SAITEKI_GOOGLE_KEYS_FILE)', 'saiteki' ) : __( 'Database (encrypted)', 'saiteki' ),
+            __( 'Content types', 'saiteki' )           => implode( ', ', Saiteki_Core::post_types( $o ) ),
             __( 'Encryption', 'saiteki' )              => in_array( 'aes-256-gcm', openssl_get_cipher_methods(), true ) ? 'AES-256-GCM' : __( 'not available', 'saiteki' ),
             __( 'Persistent object cache', 'saiteki' ) => wp_using_ext_object_cache() ? __( 'Yes', 'saiteki' ) : __( 'No', 'saiteki' ),
             __( 'Sitemap index cache', 'saiteki' )     => is_array( get_transient( Saiteki_Sitemap::INDEX_CACHE ) ) ? __( 'Built', 'saiteki' ) : __( 'Empty (built on the next request)', 'saiteki' ),
@@ -1021,6 +1143,10 @@ class Saiteki_Admin {
                 <h3><?php esc_html_e( 'Maintenance', 'saiteki' ); ?></h3>
                 <div class="stk-mini-text"><?php esc_html_e( 'The sitemap index (file list with last-modified dates) is cached until content changes, at most 12 hours. Rebuild it after a bulk import that bypasses WordPress.', 'saiteki' ); ?></div>
                 <div class="stk-actions"><?php self::action_button( 'sitemap_flush', __( 'Rebuild sitemap index', 'saiteki' ), array( 'mini' => true ) ); ?></div>
+            </div>
+            <div class="stk-card">
+                <h3><?php esc_html_e( 'WP-CLI', 'saiteki' ); ?></h3>
+                <div class="stk-mini-text"><code>wp saiteki sitemap flush|url</code><br><code>wp saiteki indexnow submit [&lt;url&gt;…] [--since=&lt;date&gt;]</code><br><code>wp saiteki indexnow key [--regenerate]</code><br><code>wp saiteki google test|submit &lt;url&gt;</code><br><code>wp saiteki log list|clear</code></div>
             </div>
         </div>
         <?php

@@ -1,7 +1,10 @@
+#
 msgid ""
 msgstr ""
-"Project-Id-Version: Saiteki SEO 2.0.0\n"
+"Project-Id-Version: Saiteki SEO 2.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/Suzu-chan1990/Saiteki-SEO/issues\n"
+"POT-Creation-Date: 2026-12-16 09:10+0000\n"
+"PO-Revision-Date: 2026-12-16 09:10+0000\n"
 "Language: de_DE\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -9,792 +12,1595 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 "X-Domain: saiteki\n"
 
+#: includes/class-saiteki-post-meta.php:22 includes/class-saiteki-admin.php:25
+#: includes/class-saiteki-admin.php:25 includes/class-saiteki-admin.php:1117
 msgid "Saiteki SEO"
 msgstr "Saiteki SEO"
 
-msgid "Settings"
-msgstr "Einstellungen"
-
-msgid "Saved"
-msgstr "Gespeichert"
-
-msgid "Error"
-msgstr "Fehler"
-
-msgid "Working…"
-msgstr "Arbeite…"
-
-msgid "Copied"
-msgstr "Kopiert"
-
-msgid "XML Sitemap"
-msgstr "XML-Sitemap"
-
-msgid "Custom path, file names, image and video extensions"
-msgstr "Eigener Pfad, Dateinamen, Bild- und Video-Erweiterungen"
-
-msgid "Path & Files"
-msgstr "Pfad & Dateien"
-
-msgid "Content"
-msgstr "Inhalt"
-
-msgid "Frontend SEO"
-msgstr "Frontend-SEO"
-
-msgid "Meta tags, Open Graph, Twitter cards, JSON-LD, titles"
-msgstr "Meta-Tags, Open Graph, Twitter Cards, JSON-LD, Titel"
-
-msgid "Meta & Social"
-msgstr "Meta & Social"
-
-msgid "Schema & Titles"
-msgstr "Schema & Titel"
-
-msgid "Instant Indexing"
-msgstr "Sofort-Indexierung"
-
-msgid "IndexNow, Google Indexing API with key rotation, Hydro bridge"
-msgstr "IndexNow, Google Indexing API mit Key-Rotation, Hydro-Bridge"
-
-msgid "IndexNow"
-msgstr "IndexNow"
-
-msgid "Google Indexing API"
-msgstr "Google Indexing API"
-
-msgid "Hydro Bridge"
-msgstr "Hydro-Bridge"
-
-msgid "Tools"
-msgstr "Werkzeuge"
-
-msgid "SEO health audit, system information"
-msgstr "SEO Health Audit, Systeminformationen"
-
-msgid "Health Audit"
-msgstr "Health Audit"
-
-msgid "System"
-msgstr "System"
-
-msgid "You are not allowed to do this."
-msgstr "Dazu fehlt dir die Berechtigung."
-
-msgid "Unknown setting."
-msgstr "Unbekannte Einstellung."
-
-msgid "The index file name collides with the names of the sub-sitemaps. Choose a different index name or prefix."
-msgstr "Der Dateiname des Index kollidiert mit den Namen der Unter-Sitemaps. Wähle einen anderen Index-Namen oder ein anderes Präfix."
-
-msgid "Sitemap moved to %s"
-msgstr "Sitemap verschoben nach %s"
-
-msgid "Nothing was saved: no valid service account JSON with a readable private key was found. The existing keys were kept."
-msgstr "Es wurde nichts gespeichert: Kein gültiges Service-Account-JSON mit lesbarem Private Key gefunden. Die bisherigen Keys bleiben erhalten."
-
-msgid "Unknown form."
-msgstr "Unbekanntes Formular."
-
-msgid "The server could not request its own sitemap: %s"
-msgstr "Der Server konnte seine eigene Sitemap nicht abrufen: %s"
-
-msgid "Not reachable: HTTP %d. If the web server answers .xml requests itself, they must be passed on to WordPress (index.php)."
-msgstr "Nicht erreichbar: HTTP %d. Falls der Webserver .xml-Anfragen selbst beantwortet, müssen sie an WordPress (index.php) weitergereicht werden."
-
-msgid "The sitemap index will be rebuilt on the next request."
-msgstr "Der Sitemap-Index wird beim nächsten Abruf neu aufgebaut."
-
-msgid "The previous location is no longer redirected."
-msgstr "Der vorherige Pfad wird nicht mehr weitergeleitet."
-
-msgid "A new IndexNow key was generated."
-msgstr "Ein neuer IndexNow-Key wurde erzeugt."
-
-msgid "No IndexNow key available."
-msgstr "Kein IndexNow-Key vorhanden."
-
-msgid "IndexNow accepted the home page (HTTP %d)."
-msgstr "IndexNow hat die Startseite angenommen (HTTP %d)."
-
-msgid "IndexNow answered with HTTP 429 (too many requests). The key and the setup are fine: IndexNow is throttling this site at the moment, usually after many single requests in a short time, for example during a bulk import. Try again later."
-msgstr "IndexNow antwortete mit HTTP 429 (zu viele Anfragen). Key und Einrichtung sind in Ordnung: IndexNow drosselt diese Seite gerade, meist nach vielen Einzelanfragen in kurzer Zeit, zum Beispiel während eines Massenimports. Versuch es später noch einmal."
-
-msgid "IndexNow answered with HTTP 403: the key file could not be verified. Open the key file URL and check that it shows the key."
-msgstr "IndexNow antwortete mit HTTP 403: Die Key-Datei konnte nicht geprüft werden. Öffne die URL der Key-Datei und prüfe, ob sie den Key anzeigt."
-
-msgid "IndexNow answered with HTTP 422: the URL does not belong to this host, or the key does not match."
-msgstr "IndexNow antwortete mit HTTP 422: Die URL gehört nicht zu diesem Host oder der Key passt nicht."
-
-msgid "IndexNow answered with HTTP %d."
-msgstr "IndexNow antwortete mit HTTP %d."
-
-msgid "OK: Google issued an access token for this key."
-msgstr "OK: Google hat für diesen Key ein Access-Token ausgestellt."
-
-msgid "This key does not exist any more."
-msgstr "Diesen Key gibt es nicht mehr."
-
-msgid "Key removed."
-msgstr "Key entfernt."
-
-msgid "All Google keys were removed."
-msgstr "Alle Google-Keys wurden entfernt."
-
-msgid "Audit refreshed."
-msgstr "Audit aktualisiert."
-
-msgid "Unknown action."
-msgstr "Unbekannte Aktion."
-
-msgid "Search engines are blocked"
-msgstr "Suchmaschinen sind ausgesperrt"
-
-msgid "Settings > Reading discourages search engines from indexing this site. Nothing else matters until this is switched off."
-msgstr "Unter Einstellungen > Lesen werden Suchmaschinen davon abgehalten, diese Seite zu indexieren. Solange das aktiv ist, bringt alles andere nichts."
-
-msgid "Open Reading settings"
-msgstr "Lese-Einstellungen öffnen"
-
-msgid "Plain permalinks are active"
-msgstr "Einfache Permalinks sind aktiv"
-
-msgid "The sitemap and readable URLs need a permalink structure."
-msgstr "Die Sitemap und lesbare URLs brauchen eine Permalink-Struktur."
-
-msgid "Open Permalinks"
-msgstr "Permalinks öffnen"
-
-msgid "Enable the XML sitemap"
-msgstr "XML-Sitemap aktivieren"
-
-msgid "Without a sitemap, search engines discover new videos much more slowly."
-msgstr "Ohne Sitemap finden Suchmaschinen neue Videos deutlich langsamer."
-
-msgid "Review sitemap"
-msgstr "Sitemap prüfen"
-
-msgid "Another SEO plugin is active"
-msgstr "Ein weiteres SEO-Plugin ist aktiv"
-
-msgid "%s prints the same tags. Disable the overlapping features to avoid duplicates."
-msgstr "%s gibt dieselben Tags aus. Deaktiviere die überschneidenden Funktionen, um Duplikate zu vermeiden."
-
-msgid "Open Plugins"
-msgstr "Plugins öffnen"
-
-msgid "Announce the sitemap in robots.txt"
-msgstr "Sitemap in der robots.txt angeben"
-
-msgid "Crawlers find the sitemap on their own when robots.txt points to it."
-msgstr "Crawler finden die Sitemap von selbst, wenn die robots.txt darauf verweist."
-
-msgid "Enable JSON-LD schema"
-msgstr "JSON-LD-Schema aktivieren"
-
-msgid "VideoObject markup is required for video rich results."
-msgstr "VideoObject-Markup ist Voraussetzung für Video-Rich-Results."
-
-msgid "Review schema"
-msgstr "Schema prüfen"
-
-msgid "Twitter player cards are off"
-msgstr "Twitter Player Cards sind aus"
-
-msgid "Optional: shared links show a large image instead of an inline player."
-msgstr "Optional: Geteilte Links zeigen ein großes Bild statt eines eingebetteten Players."
-
-msgid "Configure"
-msgstr "Einrichten"
-
-msgid "Enable instant indexing"
-msgstr "Sofort-Indexierung aktivieren"
-
-msgid "New videos are reported to search engines the moment they are published."
-msgstr "Neue Videos werden Suchmaschinen sofort beim Veröffentlichen gemeldet."
-
-msgid "Review indexing"
-msgstr "Indexierung prüfen"
-
-msgid "IndexNow key is missing"
-msgstr "IndexNow-Key fehlt"
-
-msgid "Generate a new key so IndexNow requests can be verified."
-msgstr "Erzeuge einen neuen Key, damit IndexNow-Anfragen geprüft werden können."
-
-msgid "Review IndexNow"
-msgstr "IndexNow prüfen"
-
-msgid "Google keys cannot be decrypted"
-msgstr "Google-Keys lassen sich nicht entschlüsseln"
-
-msgid "The stored keys were encrypted with different wp-config.php salts. Paste the service account JSON files again."
-msgstr "Die gespeicherten Keys wurden mit anderen wp-config.php-Salts verschlüsselt. Füge die Service-Account-JSON-Dateien erneut ein."
-
-msgid "Review keys"
-msgstr "Keys prüfen"
-
-msgid "OPTIMAL"
-msgstr "OPTIMAL"
-
-msgid "The core SEO modules are active and no critical condition was detected."
-msgstr "Die zentralen SEO-Module sind aktiv, es wurde nichts Kritisches festgestellt."
-
-msgid "ATTENTION"
-msgstr "ACHTUNG"
-
-msgid "Some modules are switched off or need a look."
-msgstr "Einige Module sind ausgeschaltet oder brauchen einen Blick."
-
-msgid "CRITICAL"
-msgstr "KRITISCH"
-
-msgid "Important SEO basics are missing. Review the recommendations below."
-msgstr "Wichtige SEO-Grundlagen fehlen. Sieh dir die Empfehlungen unten an."
-
-msgid "Copy"
-msgstr "Kopieren"
-
-msgid "Open"
-msgstr "Öffnen"
-
-msgid "Switch it on"
-msgstr "Einschalten"
-
-msgid "Dashboard"
-msgstr "Dashboard"
-
-msgid "Video sitemap extension"
-msgstr "Video-Erweiterung der Sitemap"
-
-msgid "JSON-LD Schema"
-msgstr "JSON-LD-Schema"
-
-msgid "Twitter Player Cards"
-msgstr "Twitter Player Cards"
-
-msgid "Dynamic Titles"
-msgstr "Dynamische Titel"
-
-msgid "Noindex tag archives"
-msgstr "Schlagwort-Archive auf noindex"
-
-msgid "SEO Status"
-msgstr "SEO-Status"
-
-msgid "score"
-msgstr "Score"
-
-msgid "Visible to search engines"
-msgstr "Für Suchmaschinen sichtbar"
-
-msgid "Hidden from search engines"
-msgstr "Für Suchmaschinen verborgen"
-
-msgid "%1$d / %2$d modules"
-msgstr "%1$d / %2$d Module"
-
-msgid "Recommended actions"
-msgstr "Empfohlene Schritte"
-
-msgid "Nothing to do. Everything that matters is switched on."
-msgstr "Nichts zu tun. Alles Wichtige ist eingeschaltet."
-
-msgid "Important"
-msgstr "Wichtig"
-
-msgid "Optional"
-msgstr "Optional"
-
-msgid "Recommended"
-msgstr "Empfohlen"
-
-msgid "Sitemap"
-msgstr "Sitemap"
-
-msgid "Virtual files, generated on request. Nothing is written to disk."
-msgstr "Virtuelle Dateien, die beim Abruf erzeugt werden. Es wird nichts auf die Platte geschrieben."
-
-msgid "Change path"
-msgstr "Pfad ändern"
-
-msgid "Index"
-msgstr "Index"
-
-msgid "Pages"
-msgstr "Seiten"
-
-msgid "Latest posts"
-msgstr "Neueste Beiträge"
-
-msgid "Test reachability"
-msgstr "Erreichbarkeit testen"
-
-msgid "The sitemap engine is switched off. WordPress serves its own sitemap instead."
-msgstr "Die Sitemap-Engine ist ausgeschaltet. WordPress liefert stattdessen seine eigene Sitemap aus."
-
-msgid "Published videos"
-msgstr "Veröffentlichte Videos"
-
-msgid "Posts in the sitemap"
-msgstr "Beiträge in der Sitemap"
-
-msgid "Sitemap files"
-msgstr "Sitemap-Dateien"
-
-msgid "%s posts per file"
-msgstr "%s Beiträge pro Datei"
-
-msgid "Google keys"
-msgstr "Google-Keys"
-
-msgid "Rotation active"
-msgstr "Rotation aktiv"
-
-msgid "Indexing API"
-msgstr "Indexing API"
-
-msgid "On"
-msgstr "An"
-
-msgid "Off"
-msgstr "Aus"
-
-msgid "Bing, Yandex, Seznam, Naver"
-msgstr "Bing, Yandex, Seznam, Naver"
-
-msgid "Modules"
-msgstr "Module"
-
-msgid "Active"
-msgstr "Aktiv"
-
-msgid "SEO Health Audit"
-msgstr "SEO Health Audit"
-
-msgid "The audit is switched off, so it costs no database queries."
-msgstr "Das Audit ist ausgeschaltet und kostet damit keine Datenbankabfragen."
-
-msgid "Details"
-msgstr "Details"
-
-msgid "Videos without featured image"
-msgstr "Videos ohne Beitragsbild"
-
-msgid "Videos with a very short description (< 100 characters)"
-msgstr "Videos mit sehr kurzer Beschreibung (< 100 Zeichen)"
-
-msgid "Sitemap Engine"
-msgstr "Sitemap-Engine"
-
-msgid "High-performance XML sitemap"
-msgstr "High-Performance-XML-Sitemap"
-
-msgid "Replaces the WordPress core sitemap. Posts are listed oldest first, so a new post only changes the last file."
-msgstr "Ersetzt die WordPress-eigene Sitemap. Beiträge stehen vom ältesten zum neuesten, ein neuer Beitrag ändert also nur die letzte Datei."
-
-msgid "Announce in robots.txt"
-msgstr "In der robots.txt angeben"
-
-msgid "Adds a \"Sitemap:\" line with the index URL to the virtual robots.txt."
-msgstr "Ergänzt die virtuelle robots.txt um eine „Sitemap:“-Zeile mit der Index-URL."
-
-msgid "A physical robots.txt file exists in the site root. WordPress cannot change it: update its \"Sitemap:\" line by hand after changing the path."
-msgstr "Im Webroot liegt eine echte robots.txt-Datei. WordPress kann sie nicht ändern: Passe die „Sitemap:“-Zeile nach einer Pfadänderung von Hand an."
-
-msgid "Custom Path"
-msgstr "Eigener Pfad"
-
-msgid "Choose where the sitemap lives. The path is virtual: no folders or files are created, so it works with renamed upload or content directories as well."
-msgstr "Lege fest, wo die Sitemap liegt. Der Pfad ist virtuell: Es werden keine Ordner oder Dateien angelegt, deshalb funktioniert er auch mit umbenannten Upload- oder Content-Verzeichnissen."
-
-msgid "Directory"
-msgstr "Verzeichnis"
-
-msgid "(site root)"
-msgstr "(Webroot)"
-
-msgid "Leave empty for the site root. Sub-folders are allowed, for example \"media/sitemaps\"."
-msgstr "Leer lassen für den Webroot. Unterordner sind erlaubt, zum Beispiel „media/sitemaps“."
-
-msgid "Index file name"
-msgstr "Dateiname des Index"
-
-msgid "Prefix of the sub-sitemaps"
-msgstr "Präfix der Unter-Sitemaps"
-
-msgid "Preview"
-msgstr "Vorschau"
-
-msgid "Save path"
-msgstr "Pfad speichern"
-
-msgid "Current Files"
-msgstr "Aktuelle Dateien"
-
-msgid "The sitemap engine is switched off, these URLs are not served."
-msgstr "Die Sitemap-Engine ist ausgeschaltet, diese URLs werden nicht ausgeliefert."
-
-msgid "Posts 1"
-msgstr "Beiträge 1"
-
-msgid "Posts %d"
-msgstr "Beiträge %d"
-
-msgid "%1$s published posts in %2$s post files."
-msgstr "%1$s veröffentlichte Beiträge in %2$s Beitragsdateien."
-
-msgid "Previous Location"
-msgstr "Vorheriger Pfad"
-
-msgid "Redirect the old path (301)"
-msgstr "Alten Pfad weiterleiten (301)"
-
-msgid "After a path change, requests to the previous location are forwarded to the new one."
-msgstr "Nach einer Pfadänderung werden Abrufe des vorherigen Pfads auf den neuen weitergeleitet."
-
-msgid "Previous index:"
-msgstr "Vorheriger Index:"
-
-msgid "Forget previous location"
-msgstr "Vorherigen Pfad vergessen"
-
-msgid "The path has not been changed yet."
-msgstr "Der Pfad wurde bisher nicht geändert."
-
-msgid "After moving the sitemap, submit the new index URL in Google Search Console and Bing Webmaster Tools."
-msgstr "Reiche die neue Index-URL nach dem Verschieben in der Google Search Console und den Bing Webmaster Tools ein."
-
-msgid "Media Extensions"
-msgstr "Medien-Erweiterungen"
-
-msgid "Video entries"
-msgstr "Video-Einträge"
-
-msgid "Adds title, description, thumbnail and player URL for every post with a video."
-msgstr "Ergänzt Titel, Beschreibung, Thumbnail und Player-URL für jeden Beitrag mit Video."
-
-msgid "Image entries"
-msgstr "Bild-Einträge"
-
-msgid "Adds the featured image of every post."
-msgstr "Ergänzt das Beitragsbild jedes Beitrags."
-
-msgid "Pages File"
-msgstr "Seiten-Datei"
-
-msgid "Static pages"
-msgstr "Statische Seiten"
-
-msgid "Published pages without a password."
-msgstr "Veröffentlichte Seiten ohne Passwort."
-
-msgid "Categories"
-msgstr "Kategorien"
-
-msgid "Category archives that contain at least one post."
-msgstr "Kategorie-Archive mit mindestens einem Beitrag."
-
-msgid "The home page is always listed. Tag archives are left out."
-msgstr "Die Startseite steht immer drin. Schlagwort-Archive bleiben außen vor."
-
-msgid "File Size"
-msgstr "Dateigröße"
-
-msgid "Posts per file"
-msgstr "Beiträge pro Datei"
-
-msgid "100 to 20,000. Changing this value moves posts between files, so search engines fetch every file again. 5,000 is a good balance."
-msgstr "100 bis 20.000. Eine Änderung verschiebt Beiträge zwischen den Dateien, Suchmaschinen holen dann jede Datei neu. 5.000 ist ein guter Mittelweg."
-
-msgid "Save"
-msgstr "Speichern"
-
-msgid "Video Source"
-msgstr "Video-Quelle"
-
-msgid "Theme helper jpop_get_turbo_video()"
-msgstr "Theme-Helfer jpop_get_turbo_video()"
-
-msgid "Found"
-msgstr "Gefunden"
-
-msgid "Not found"
-msgstr "Nicht gefunden"
-
-msgid "Without the helper, the first YouTube link in the post content is used. Other sources can be connected with the \"saiteki_video_data\" filter."
-msgstr "Ohne den Helfer wird der erste YouTube-Link im Beitragsinhalt verwendet. Andere Quellen lassen sich über den Filter „saiteki_video_data“ anbinden."
-
-msgid "Social Tags"
-msgstr "Social-Tags"
-
-msgid "Twitter player cards"
-msgstr "Twitter Player Cards"
-
-msgid "Video posts are shared with an inline player. When off, a large image card is used."
-msgstr "Video-Beiträge werden mit eingebettetem Player geteilt. Ausgeschaltet wird eine große Bild-Card verwendet."
-
-msgid "Meta description and Open Graph tags are always printed for posts, pages, the home page, categories and tags."
-msgstr "Meta-Description und Open-Graph-Tags werden immer ausgegeben: für Beiträge, Seiten, Startseite, Kategorien und Schlagwörter."
-
-msgid "Crawling"
-msgstr "Crawling"
-
-msgid "Tag archives get \"noindex, follow\", so the crawl budget goes to the videos."
-msgstr "Schlagwort-Archive bekommen „noindex, follow“, damit das Crawl-Budget bei den Videos landet."
-
-msgid "Conflicts"
-msgstr "Konflikte"
-
-msgid "Structured Data"
-msgstr "Strukturierte Daten"
-
-msgid "JSON-LD schema"
-msgstr "JSON-LD-Schema"
-
-msgid "VideoObject and BreadcrumbList on posts, ItemList on the home page and on categories."
-msgstr "VideoObject und BreadcrumbList bei Beiträgen, ItemList auf der Startseite und in Kategorien."
-
-msgid "Titles"
-msgstr "Titel"
-
-msgid "Dynamic titles"
-msgstr "Dynamische Titel"
-
-msgid "Appends a suffix to the browser title of single posts."
-msgstr "Hängt an den Browser-Titel einzelner Beiträge einen Zusatz an."
-
-msgid "Title suffix"
-msgstr "Titel-Zusatz"
-
-msgid "{year} is replaced by the current year. Example: \"Video {year}\"."
-msgstr "{year} wird durch das aktuelle Jahr ersetzt. Beispiel: „Video {year}“."
-
-msgid "Report new posts"
-msgstr "Neue Beiträge melden"
-
-msgid "Master switch for IndexNow and the Google Indexing API. A post is reported once, when it is published. IndexNow receives all posts of one request or import run in a single batch."
-msgstr "Hauptschalter für IndexNow und die Google Indexing API. Ein Beitrag wird einmal gemeldet, beim Veröffentlichen. IndexNow bekommt alle Beiträge eines Aufrufs oder Importlaufs gesammelt in einer Anfrage."
-
-msgid "No readable key is stored. Generate a new one."
-msgstr "Es ist kein lesbarer Key gespeichert. Erzeuge einen neuen."
-
-msgid "Key"
-msgstr "Key"
-
-msgid "Key file"
-msgstr "Key-Datei"
-
-msgid "The key file is virtual and proves to IndexNow that this site sent the request. It is public by design."
-msgstr "Die Key-Datei ist virtuell und beweist IndexNow, dass die Anfrage von dieser Seite kommt. Sie ist absichtlich öffentlich."
-
-msgid "Send test request"
-msgstr "Testanfrage senden"
-
-msgid "Generate new key"
-msgstr "Neuen Key erzeugen"
-
-msgid "Generate a new IndexNow key? The old key file stops working immediately."
-msgstr "Neuen IndexNow-Key erzeugen? Die alte Key-Datei funktioniert dann sofort nicht mehr."
-
-msgid "Stored Keys"
-msgstr "Gespeicherte Keys"
-
-msgid "Instant indexing is switched off, the keys are not used."
-msgstr "Die Sofort-Indexierung ist ausgeschaltet, die Keys werden nicht benutzt."
-
-msgid "Keys are stored but cannot be decrypted: the wp-config.php salts have changed since they were saved. Paste the service account JSON files again."
-msgstr "Es sind Keys gespeichert, sie lassen sich aber nicht entschlüsseln: Die wp-config.php-Salts haben sich seit dem Speichern geändert. Füge die Service-Account-JSON-Dateien erneut ein."
-
-msgid "No keys stored yet. The Google Indexing API is not used."
-msgstr "Noch keine Keys gespeichert. Die Google Indexing API wird nicht benutzt."
-
-msgid "Service account"
-msgstr "Service-Account"
-
-msgid "Project"
-msgstr "Projekt"
-
-msgid "Rotation"
-msgstr "Rotation"
-
-msgid "Next"
-msgstr "Nächster"
-
-msgid "Test"
-msgstr "Testen"
-
-msgid "Remove"
-msgstr "Entfernen"
-
-msgid "Remove this key?"
-msgstr "Diesen Key entfernen?"
-
-msgid "Remove all keys"
-msgstr "Alle Keys entfernen"
-
-msgid "Remove all Google keys?"
-msgstr "Alle Google-Keys entfernen?"
-
-msgid "Rotation: every published post uses the next key in the list (round robin), so the daily quota of each key is spread evenly. The private keys are stored encrypted (AES-256-GCM) and are never shown again."
-msgstr "Rotation: Jeder veröffentlichte Beitrag nutzt den nächsten Key der Liste (Round Robin), so verteilt sich das Tageslimit gleichmäßig auf alle Keys. Die Private Keys werden verschlüsselt gespeichert (AES-256-GCM) und nie wieder angezeigt."
-
-msgid "Add Keys"
-msgstr "Keys hinzufügen"
-
-msgid "Paste the contents of one or more service account JSON files, simply one after the other."
-msgstr "Füge den Inhalt einer oder mehrerer Service-Account-JSON-Dateien ein, einfach direkt nacheinander."
-
-msgid "Paste multiple JSONs here one below the other..."
-msgstr "Mehrere JSONs hier untereinander einfügen..."
-
-msgid "Replace the stored keys (rotation starts again at key 1)"
-msgstr "Gespeicherte Keys ersetzen (Rotation beginnt wieder bei Key 1)"
-
-msgid "Add to the stored keys"
-msgstr "Zu den gespeicherten Keys hinzufügen"
-
-msgid "Save keys"
-msgstr "Keys speichern"
-
-msgid "Hydro Shortlinks"
-msgstr "Hydro Shortlinks"
-
-msgid "Hydro Shortlinks plugin"
-msgstr "Plugin Hydro Shortlinks"
-
-msgid "Connected"
-msgstr "Verbunden"
-
-msgid "Not active"
-msgstr "Nicht aktiv"
-
-msgid "Hydro bridge"
-msgstr "Hydro-Bridge"
-
-msgid "Uses the Hydro short URL as rel=\"shortlink\" of every post. The setting is kept while Hydro is inactive."
-msgstr "Nutzt die Hydro-Kurz-URL als rel=\"shortlink\" jedes Beitrags. Die Einstellung bleibt erhalten, solange Hydro inaktiv ist."
-
-msgid "The short URL is looked up once per post and remembered, so Hydro's link table is not scanned on every page view. og:url always stays the canonical URL."
-msgstr "Die Kurz-URL wird pro Beitrag einmal nachgeschlagen und gemerkt, Hydros Link-Tabelle wird also nicht bei jedem Seitenaufruf durchsucht. og:url bleibt immer die kanonische URL."
-
-msgid "Checks"
-msgstr "Prüfungen"
-
-msgid "Missing thumbnails"
-msgstr "Fehlende Thumbnails"
-
-msgid "Counts published videos without their own featured image."
-msgstr "Zählt veröffentlichte Videos ohne eigenes Beitragsbild."
-
-msgid "Short descriptions"
-msgstr "Kurze Beschreibungen"
-
-msgid "Counts published posts with less than 100 characters of content and excerpt."
-msgstr "Zählt veröffentlichte Beiträge mit weniger als 100 Zeichen Inhalt und Auszug."
-
-msgid "Both checks scan the posts table. The result is cached for 15 minutes; switched off, they cost nothing."
-msgstr "Beide Prüfungen durchsuchen die Beitragstabelle. Das Ergebnis wird 15 Minuten zwischengespeichert; ausgeschaltet kosten sie nichts."
-
-msgid "Result"
-msgstr "Ergebnis"
-
-msgid "Switch on a check and reload the page to see the result."
-msgstr "Schalte eine Prüfung ein und lade die Seite neu, um das Ergebnis zu sehen."
-
-msgid "Counted %s ago."
-msgstr "Gezählt vor %s."
-
-msgid "Count again"
-msgstr "Neu zählen"
-
-msgid "WordPress"
-msgstr "WordPress"
-
-msgid "PHP"
-msgstr "PHP"
-
-msgid "Settings table"
-msgstr "Einstellungs-Tabelle"
-
-msgid "missing"
-msgstr "fehlt"
-
-msgid "Autoloaded settings"
-msgstr "Automatisch geladene Einstellungen"
-
-msgid "Encrypted Google keys (not autoloaded)"
-msgstr "Verschlüsselte Google-Keys (nicht automatisch geladen)"
-
-msgid "Encryption"
-msgstr "Verschlüsselung"
-
-msgid "not available"
-msgstr "nicht verfügbar"
-
-msgid "Persistent object cache"
-msgstr "Persistenter Object Cache"
-
-msgid "Yes"
-msgstr "Ja"
-
-msgid "No"
-msgstr "Nein"
-
-msgid "Sitemap index cache"
-msgstr "Cache des Sitemap-Index"
-
-msgid "Built"
-msgstr "Aufgebaut"
-
-msgid "Empty (built on the next request)"
-msgstr "Leer (wird beim nächsten Abruf aufgebaut)"
-
-msgid "Permalink structure"
-msgstr "Permalink-Struktur"
-
-msgid "Plain"
-msgstr "Einfach"
-
-msgid "Maintenance"
-msgstr "Wartung"
-
-msgid "The sitemap index (file list with last-modified dates) is cached until content changes, at most 12 hours. Rebuild it after a bulk import that bypasses WordPress."
-msgstr "Der Sitemap-Index (Dateiliste mit Änderungsdaten) wird zwischengespeichert, bis sich Inhalte ändern, höchstens 12 Stunden. Baue ihn nach einem Massenimport neu auf, der an WordPress vorbeiläuft."
-
-msgid "Rebuild sitemap index"
-msgstr "Sitemap-Index neu aufbauen"
-
+#: includes/class-saiteki-post-meta.php:30
+msgid "Meta description"
+msgstr "Meta-Beschreibung"
+
+#: includes/class-saiteki-post-meta.php:32
+msgid ""
+"Optional. Used for the meta description, Open Graph and Twitter. Empty: the "
+"excerpt or the start of the content is used. About 150 characters are shown "
+"in search results."
+msgstr ""
+"Optional. Wird für die Meta-Beschreibung, Open Graph und Twitter verwendet. "
+"Leer: Es wird der Textauszug oder der Anfang des Inhalts genommen. In "
+"Suchergebnissen werden etwa 150 Zeichen angezeigt."
+
+#: includes/class-saiteki-post-meta.php:35
+msgid "Hide from search engines (noindex)"
+msgstr "Vor Suchmaschinen verbergen (noindex)"
+
+#: includes/class-saiteki-post-meta.php:36
+msgid "Leave out of the sitemap"
+msgstr "Nicht in die Sitemap aufnehmen"
+
+#: includes/class-saiteki-post-meta.php:38
+msgid ""
+"Posts with one of these options are not reported to IndexNow or Google."
+msgstr ""
+"Beiträge mit einer dieser Optionen werden nicht an IndexNow oder Google "
+"gemeldet."
+
+#: includes/class-saiteki-frontend.php:191
 msgid "All videos from the category %1$s on %2$s."
 msgstr "Alle Videos aus der Kategorie %1$s auf %2$s."
 
+#: includes/class-saiteki-frontend.php:256
 msgid "Video archive for the tag %s"
 msgstr "Video-Archiv für das Schlagwort %s"
 
+#: includes/class-saiteki-frontend.php:269
 msgid "Watch %1$s on %2$s."
 msgstr "Schau dir %1$s auf %2$s an."
 
+#: includes/class-saiteki-frontend.php:331
 msgid "Home"
 msgstr "Startseite"
 
-msgid "Google did not return an access token."
-msgstr "Google hat kein Access-Token zurückgegeben."
+#: includes/class-saiteki-admin.php:29
+msgid "Settings"
+msgstr "Einstellungen"
 
-msgid "The private key cannot be used for signing."
-msgstr "Mit dem Private Key lässt sich nicht signieren."
+#: includes/class-saiteki-admin.php:43 includes/class-saiteki-admin.php:131
+#: includes/class-saiteki-admin.php:167 includes/class-saiteki-admin.php:177
+#: includes/class-saiteki-admin.php:188 includes/class-saiteki-admin.php:194
+msgid "Saved"
+msgstr "Gespeichert"
 
+#: includes/class-saiteki-admin.php:44 includes/class-saiteki-admin.php:1056
+msgid "Error"
+msgstr "Fehler"
+
+#: includes/class-saiteki-admin.php:45
+msgid "Working…"
+msgstr "Arbeite…"
+
+#: includes/class-saiteki-admin.php:46
+msgid "Copied"
+msgstr "Kopiert"
+
+#: includes/class-saiteki-admin.php:60 includes/class-saiteki-admin.php:588
+msgid "XML Sitemap"
+msgstr "XML-Sitemap"
+
+#: includes/class-saiteki-admin.php:62
+msgid "Custom path, file names, image and video extensions"
+msgstr "Eigener Pfad, Dateinamen, Bild- und Video-Erweiterungen"
+
+#: includes/class-saiteki-admin.php:64
+msgid "Path & Files"
+msgstr "Pfad & Dateien"
+
+#: includes/class-saiteki-admin.php:65
+msgid "Content"
+msgstr "Inhalt"
+
+#: includes/class-saiteki-admin.php:69
+msgid "Frontend SEO"
+msgstr "Frontend-SEO"
+
+#: includes/class-saiteki-admin.php:71
+msgid "Meta tags, Open Graph, Twitter cards, JSON-LD, titles"
+msgstr "Meta-Tags, Open Graph, Twitter Cards, JSON-LD, Titel"
+
+#: includes/class-saiteki-admin.php:73
+msgid "Meta & Social"
+msgstr "Meta & Social"
+
+#: includes/class-saiteki-admin.php:74
+msgid "Schema & Titles"
+msgstr "Schema & Titel"
+
+#: includes/class-saiteki-admin.php:78 includes/class-saiteki-admin.php:594
+#: includes/class-saiteki-admin.php:935
+msgid "Instant Indexing"
+msgstr "Sofort-Indexierung"
+
+#: includes/class-saiteki-admin.php:80
+msgid ""
+"IndexNow, Google Indexing API with key rotation, request log, Hydro bridge"
+msgstr ""
+"IndexNow, Google Indexing API mit Schlüsselrotation, Protokoll, Hydro-Brücke"
+
+#: includes/class-saiteki-admin.php:82 includes/class-saiteki-admin.php:684
+#: includes/class-saiteki-admin.php:941
+msgid "IndexNow"
+msgstr "IndexNow"
+
+#: includes/class-saiteki-admin.php:83
+msgid "Google Indexing API"
+msgstr "Google Indexing API"
+
+#: includes/class-saiteki-admin.php:84
+msgid "Log"
+msgstr "Protokoll"
+
+#: includes/class-saiteki-admin.php:85 includes/class-saiteki-admin.php:595
+msgid "Hydro Bridge"
+msgstr "Hydro-Bridge"
+
+#: includes/class-saiteki-admin.php:89
+msgid "Tools"
+msgstr "Werkzeuge"
+
+#: includes/class-saiteki-admin.php:91
+msgid "SEO health audit, system information"
+msgstr "SEO Health Audit, Systeminformationen"
+
+#: includes/class-saiteki-admin.php:93
+msgid "Health Audit"
+msgstr "Health Audit"
+
+#: includes/class-saiteki-admin.php:94 includes/class-saiteki-admin.php:1133
+msgid "System"
+msgstr "System"
+
+#: includes/class-saiteki-admin.php:107
+msgid "You are not allowed to do this."
+msgstr "Dazu fehlt dir die Berechtigung."
+
+#: includes/class-saiteki-admin.php:118
+msgid "Unknown setting."
+msgstr "Unbekannte Einstellung."
+
+#: includes/class-saiteki-admin.php:149
+msgid ""
+"The index file name collides with the names of the sub-sitemaps. Choose a "
+"different index name or prefix."
+msgstr ""
+"Der Dateiname des Index kollidiert mit den Namen der Unter-Sitemaps. Wähle "
+"einen anderen Index-Namen oder ein anderes Präfix."
+
+#: includes/class-saiteki-admin.php:166
+msgid "Sitemap moved to %s"
+msgstr "Sitemap verschoben nach %s"
+
+#: includes/class-saiteki-admin.php:184
+msgid "Choose at least one content type."
+msgstr "Wähle mindestens einen Inhaltstyp."
+
+#: includes/class-saiteki-admin.php:199
+msgid ""
+"The keys are read from the file named in wp-config.php "
+"(SAITEKI_GOOGLE_KEYS_FILE) and cannot be changed here."
+msgstr ""
+"Die Schlüssel werden aus der in der wp-config.php genannten Datei gelesen "
+"(SAITEKI_GOOGLE_KEYS_FILE) und können hier nicht geändert werden."
+
+#: includes/class-saiteki-admin.php:204
+msgid "The input is larger than 1 MB. Nothing was saved."
+msgstr "Die Eingabe ist größer als 1 MB. Es wurde nichts gespeichert."
+
+#: includes/class-saiteki-admin.php:210
+msgid ""
+"Nothing was saved: no valid service account JSON with a readable private key"
+" was found. The existing keys were kept."
+msgstr ""
+"Es wurde nichts gespeichert: Kein gültiges Service-Account-JSON mit lesbarem"
+" Private Key gefunden. Die bisherigen Keys bleiben erhalten."
+
+#: includes/class-saiteki-admin.php:226
 msgid "%d key is active."
 msgid_plural "%d keys are active."
 msgstr[0] "%d Key ist aktiv."
 msgstr[1] "%d Keys sind aktiv."
 
+#: includes/class-saiteki-admin.php:229
 msgid "%d entry was skipped because it is not a valid service account JSON."
-msgid_plural "%d entries were skipped because they are not valid service account JSONs."
-msgstr[0] "%d Eintrag wurde übersprungen, weil er kein gültiges Service-Account-JSON ist."
-msgstr[1] "%d Einträge wurden übersprungen, weil sie keine gültigen Service-Account-JSONs sind."
+msgid_plural ""
+"%d entries were skipped because they are not valid service account JSONs."
+msgstr[0] ""
+"%d Eintrag wurde übersprungen, weil er kein gültiges Service-Account-JSON "
+"ist."
+msgstr[1] ""
+"%d Einträge wurden übersprungen, weil sie keine gültigen Service-Account-"
+"JSONs sind."
 
+#: includes/class-saiteki-admin.php:235
+msgid "Unknown form."
+msgstr "Unbekanntes Formular."
+
+#: includes/class-saiteki-admin.php:252
+msgid "The server could not request its own sitemap: %s"
+msgstr "Der Server konnte seine eigene Sitemap nicht abrufen: %s"
+
+#: includes/class-saiteki-admin.php:259
 msgid "Reachable: HTTP 200, valid sitemap index with %d file."
 msgid_plural "Reachable: HTTP 200, valid sitemap index with %d files."
 msgstr[0] "Erreichbar: HTTP 200, gültiger Sitemap-Index mit %d Datei."
 msgstr[1] "Erreichbar: HTTP 200, gültiger Sitemap-Index mit %d Dateien."
 
+#: includes/class-saiteki-admin.php:262
+msgid ""
+"Not reachable: HTTP %d. If the web server answers .xml requests itself, they"
+" must be passed on to WordPress (index.php)."
+msgstr ""
+"Nicht erreichbar: HTTP %d. Falls der Webserver .xml-Anfragen selbst "
+"beantwortet, müssen sie an WordPress (index.php) weitergereicht werden."
+
+#: includes/class-saiteki-admin.php:267
+msgid "The sitemap index will be rebuilt on the next request."
+msgstr "Der Sitemap-Index wird beim nächsten Abruf neu aufgebaut."
+
+#: includes/class-saiteki-admin.php:272
+msgid "The previous location is no longer redirected."
+msgstr "Der vorherige Pfad wird nicht mehr weitergeleitet."
+
+#: includes/class-saiteki-admin.php:277
+msgid "A new IndexNow key was generated."
+msgstr "Ein neuer IndexNow-Key wurde erzeugt."
+
+#: includes/class-saiteki-admin.php:283
+msgid "No IndexNow key available."
+msgstr "Kein IndexNow-Key vorhanden."
+
+#: includes/class-saiteki-admin.php:291
+msgid "IndexNow accepted the home page (HTTP %d)."
+msgstr "IndexNow hat die Startseite angenommen (HTTP %d)."
+
+#: includes/class-saiteki-admin.php:294
+msgid ""
+"IndexNow answered with HTTP 429 (too many requests). The key and the setup "
+"are fine: IndexNow is throttling this site at the moment, usually after many"
+" single requests in a short time, for example during a bulk import. Try "
+"again later."
+msgstr ""
+"IndexNow antwortete mit HTTP 429 (zu viele Anfragen). Key und Einrichtung "
+"sind in Ordnung: IndexNow drosselt diese Seite gerade, meist nach vielen "
+"Einzelanfragen in kurzer Zeit, zum Beispiel während eines Massenimports. "
+"Versuch es später noch einmal."
+
+#: includes/class-saiteki-admin.php:297
+msgid ""
+"IndexNow answered with HTTP 403: the key file could not be verified. Open "
+"the key file URL and check that it shows the key."
+msgstr ""
+"IndexNow antwortete mit HTTP 403: Die Key-Datei konnte nicht geprüft werden."
+" Öffne die URL der Key-Datei und prüfe, ob sie den Key anzeigt."
+
+#: includes/class-saiteki-admin.php:300
+msgid ""
+"IndexNow answered with HTTP 422: the URL does not belong to this host, or "
+"the key does not match."
+msgstr ""
+"IndexNow antwortete mit HTTP 422: Die URL gehört nicht zu diesem Host oder "
+"der Key passt nicht."
+
+#: includes/class-saiteki-admin.php:303
+msgid "IndexNow answered with HTTP %d."
+msgstr "IndexNow antwortete mit HTTP %d."
+
+#: includes/class-saiteki-admin.php:311
+msgid "OK: Google issued an access token for this key."
+msgstr "OK: Google hat für diesen Key ein Access-Token ausgestellt."
+
+#: includes/class-saiteki-admin.php:316 includes/class-saiteki-admin.php:330
+msgid "The keys come from a file and cannot be changed here."
+msgstr ""
+"Die Schlüssel stammen aus einer Datei und können hier nicht geändert werden."
+
+#: includes/class-saiteki-admin.php:320
+#: includes/class-saiteki-indexing.php:573
+msgid "This key does not exist any more."
+msgstr "Diesen Key gibt es nicht mehr."
+
+#: includes/class-saiteki-admin.php:325
+msgid "Key removed."
+msgstr "Key entfernt."
+
+#: includes/class-saiteki-admin.php:336
+msgid "All Google keys were removed."
+msgstr "Alle Google-Keys wurden entfernt."
+
+#: includes/class-saiteki-admin.php:341
+msgid "Log cleared."
+msgstr "Protokoll geleert."
+
+#: includes/class-saiteki-admin.php:346
+msgid "Audit refreshed."
+msgstr "Audit aktualisiert."
+
+#: includes/class-saiteki-admin.php:350
+msgid "Unknown action."
+msgstr "Unbekannte Aktion."
+
+#: includes/class-saiteki-admin.php:414
+msgid "Search engines are blocked"
+msgstr "Suchmaschinen sind ausgesperrt"
+
+#: includes/class-saiteki-admin.php:414
+msgid ""
+"Settings > Reading discourages search engines from indexing this site. "
+"Nothing else matters until this is switched off."
+msgstr ""
+"Unter Einstellungen > Lesen werden Suchmaschinen davon abgehalten, diese "
+"Seite zu indexieren. Solange das aktiv ist, bringt alles andere nichts."
+
+#: includes/class-saiteki-admin.php:414
+msgid "Open Reading settings"
+msgstr "Lese-Einstellungen öffnen"
+
+#: includes/class-saiteki-admin.php:415
+msgid "Plain permalinks are active"
+msgstr "Einfache Permalinks sind aktiv"
+
+#: includes/class-saiteki-admin.php:415
+msgid "The sitemap and readable URLs need a permalink structure."
+msgstr "Die Sitemap und lesbare URLs brauchen eine Permalink-Struktur."
+
+#: includes/class-saiteki-admin.php:415
+msgid "Open Permalinks"
+msgstr "Permalinks öffnen"
+
+#: includes/class-saiteki-admin.php:416
+msgid "Enable the XML sitemap"
+msgstr "XML-Sitemap aktivieren"
+
+#: includes/class-saiteki-admin.php:416
+msgid ""
+"Without a sitemap, search engines discover new videos much more slowly."
+msgstr "Ohne Sitemap finden Suchmaschinen neue Videos deutlich langsamer."
+
+#: includes/class-saiteki-admin.php:416 includes/class-saiteki-admin.php:418
+msgid "Review sitemap"
+msgstr "Sitemap prüfen"
+
+#: includes/class-saiteki-admin.php:417
+msgid "Another SEO plugin is active"
+msgstr "Ein weiteres SEO-Plugin ist aktiv"
+
+#: includes/class-saiteki-admin.php:417 includes/class-saiteki-admin.php:898
+msgid ""
+"%s prints the same tags. Disable the overlapping features to avoid "
+"duplicates."
+msgstr ""
+"%s gibt dieselben Tags aus. Deaktiviere die überschneidenden Funktionen, um "
+"Duplikate zu vermeiden."
+
+#: includes/class-saiteki-admin.php:417
+msgid "Open Plugins"
+msgstr "Plugins öffnen"
+
+#: includes/class-saiteki-admin.php:418
+msgid "Announce the sitemap in robots.txt"
+msgstr "Sitemap in der robots.txt angeben"
+
+#: includes/class-saiteki-admin.php:418
+msgid "Crawlers find the sitemap on their own when robots.txt points to it."
+msgstr ""
+"Crawler finden die Sitemap von selbst, wenn die robots.txt darauf verweist."
+
+#: includes/class-saiteki-admin.php:419
+msgid "Enable JSON-LD schema"
+msgstr "JSON-LD-Schema aktivieren"
+
+#: includes/class-saiteki-admin.php:419
+msgid "VideoObject markup is required for video rich results."
+msgstr "VideoObject-Markup ist Voraussetzung für Video-Rich-Results."
+
+#: includes/class-saiteki-admin.php:419
+msgid "Review schema"
+msgstr "Schema prüfen"
+
+#: includes/class-saiteki-admin.php:420
+msgid "Twitter player cards are off"
+msgstr "Twitter Player Cards sind aus"
+
+#: includes/class-saiteki-admin.php:420
+msgid "Optional: shared links show a large image instead of an inline player."
+msgstr ""
+"Optional: Geteilte Links zeigen ein großes Bild statt eines eingebetteten "
+"Players."
+
+#: includes/class-saiteki-admin.php:420 includes/class-saiteki-admin.php:706
+msgid "Configure"
+msgstr "Einrichten"
+
+#: includes/class-saiteki-admin.php:421
+msgid "Enable instant indexing"
+msgstr "Sofort-Indexierung aktivieren"
+
+#: includes/class-saiteki-admin.php:421
+msgid ""
+"New videos are reported to search engines the moment they are published."
+msgstr ""
+"Neue Videos werden Suchmaschinen sofort beim Veröffentlichen gemeldet."
+
+#: includes/class-saiteki-admin.php:421
+msgid "Review indexing"
+msgstr "Indexierung prüfen"
+
+#: includes/class-saiteki-admin.php:422
+msgid "IndexNow key is missing"
+msgstr "IndexNow-Key fehlt"
+
+#: includes/class-saiteki-admin.php:422
+msgid "Generate a new key so IndexNow requests can be verified."
+msgstr ""
+"Erzeuge einen neuen Key, damit IndexNow-Anfragen geprüft werden können."
+
+#: includes/class-saiteki-admin.php:422
+msgid "Review IndexNow"
+msgstr "IndexNow prüfen"
+
+#: includes/class-saiteki-admin.php:423
+msgid "Google keys cannot be decrypted"
+msgstr "Google-Keys lassen sich nicht entschlüsseln"
+
+#: includes/class-saiteki-admin.php:423
+msgid ""
+"The stored keys were encrypted with different wp-config.php salts. Paste the"
+" service account JSON files again."
+msgstr ""
+"Die gespeicherten Keys wurden mit anderen wp-config.php-Salts verschlüsselt."
+" Füge die Service-Account-JSON-Dateien erneut ein."
+
+#: includes/class-saiteki-admin.php:423 includes/class-saiteki-admin.php:424
+#: includes/class-saiteki-admin.php:425
+msgid "Review keys"
+msgstr "Keys prüfen"
+
+#: includes/class-saiteki-admin.php:424
+msgid "Google key file has a problem"
+msgstr "Problem mit der Google-Schlüsseldatei"
+
+#: includes/class-saiteki-admin.php:425
+msgid "Google key file inside the WordPress directory"
+msgstr "Google-Schlüsseldatei liegt im WordPress-Verzeichnis"
+
+#: includes/class-saiteki-admin.php:425
+msgid ""
+"The web server might deliver the file to anyone. Move it to a folder outside"
+" the web root and update SAITEKI_GOOGLE_KEYS_FILE."
+msgstr ""
+"Der Webserver könnte die Datei an jeden ausliefern. Verschiebe sie in einen "
+"Ordner außerhalb des Webroots und passe SAITEKI_GOOGLE_KEYS_FILE an."
+
+#: includes/class-saiteki-admin.php:426
+msgid "Search results can be indexed"
+msgstr "Suchergebnisse können indexiert werden"
+
+#: includes/class-saiteki-admin.php:426
+msgid ""
+"Spammers link to search URLs with their own text. Set search results and 404"
+" pages to noindex."
+msgstr ""
+"Spammer verlinken Such-URLs mit eigenem Text. Setze Suchergebnisse und "
+"404-Seiten auf noindex."
+
+#: includes/class-saiteki-admin.php:426
+msgid "Review crawling"
+msgstr "Crawling prüfen"
+
+#: includes/class-saiteki-admin.php:442
+msgid "OPTIMAL"
+msgstr "OPTIMAL"
+
+#: includes/class-saiteki-admin.php:443
+msgid ""
+"The core SEO modules are active and no critical condition was detected."
+msgstr ""
+"Die zentralen SEO-Module sind aktiv, es wurde nichts Kritisches "
+"festgestellt."
+
+#: includes/class-saiteki-admin.php:447
+msgid "ATTENTION"
+msgstr "ACHTUNG"
+
+#: includes/class-saiteki-admin.php:448
+msgid "Some modules are switched off or need a look."
+msgstr "Einige Module sind ausgeschaltet oder brauchen einen Blick."
+
+#: includes/class-saiteki-admin.php:452
+msgid "CRITICAL"
+msgstr "KRITISCH"
+
+#: includes/class-saiteki-admin.php:453
+msgid "Important SEO basics are missing. Review the recommendations below."
+msgstr "Wichtige SEO-Grundlagen fehlen. Sieh dir die Empfehlungen unten an."
+
+#: includes/class-saiteki-admin.php:485
+msgid "Copy"
+msgstr "Kopieren"
+
+#: includes/class-saiteki-admin.php:486
+msgid "Open"
+msgstr "Öffnen"
+
+#: includes/class-saiteki-admin.php:508
+msgid "Switch it on"
+msgstr "Einschalten"
+
+#: includes/class-saiteki-admin.php:550
+msgid "Dashboard"
+msgstr "Dashboard"
+
+#: includes/class-saiteki-admin.php:589
+msgid "Video sitemap extension"
+msgstr "Video-Erweiterung der Sitemap"
+
+#: includes/class-saiteki-admin.php:590
+msgid "JSON-LD Schema"
+msgstr "JSON-LD-Schema"
+
+#: includes/class-saiteki-admin.php:591
+msgid "Twitter Player Cards"
+msgstr "Twitter Player Cards"
+
+#: includes/class-saiteki-admin.php:592
+msgid "Dynamic Titles"
+msgstr "Dynamische Titel"
+
+#: includes/class-saiteki-admin.php:593 includes/class-saiteki-admin.php:885
+msgid "Noindex tag archives"
+msgstr "Schlagwort-Archive auf noindex"
+
+#: includes/class-saiteki-admin.php:604
+msgid "SEO Status"
+msgstr "SEO-Status"
+
+#: includes/class-saiteki-admin.php:607
+msgid "score"
+msgstr "Score"
+
+#: includes/class-saiteki-admin.php:615
+msgid "Visible to search engines"
+msgstr "Für Suchmaschinen sichtbar"
+
+#: includes/class-saiteki-admin.php:615
+msgid "Hidden from search engines"
+msgstr "Für Suchmaschinen verborgen"
+
+#: includes/class-saiteki-admin.php:616
+msgid "%1$d / %2$d modules"
+msgstr "%1$d / %2$d Module"
+
+#: includes/class-saiteki-admin.php:620
+msgid "Recommended actions"
+msgstr "Empfohlene Schritte"
+
+#: includes/class-saiteki-admin.php:624
+msgid "Nothing to do. Everything that matters is switched on."
+msgstr "Nichts zu tun. Alles Wichtige ist eingeschaltet."
+
+#: includes/class-saiteki-admin.php:632
+msgid "Important"
+msgstr "Wichtig"
+
+#: includes/class-saiteki-admin.php:632
+msgid "Optional"
+msgstr "Optional"
+
+#: includes/class-saiteki-admin.php:632
+msgid "Recommended"
+msgstr "Empfohlen"
+
+#: includes/class-saiteki-admin.php:647
+msgid "Sitemap"
+msgstr "Sitemap"
+
+#: includes/class-saiteki-admin.php:648
+msgid "Virtual files, generated on request. Nothing is written to disk."
+msgstr ""
+"Virtuelle Dateien, die beim Abruf erzeugt werden. Es wird nichts auf die "
+"Platte geschrieben."
+
+#: includes/class-saiteki-admin.php:650
+msgid "Change path"
+msgstr "Pfad ändern"
+
+#: includes/class-saiteki-admin.php:653 includes/class-saiteki-admin.php:797
+msgid "Index"
+msgstr "Index"
+
+#: includes/class-saiteki-admin.php:654 includes/class-saiteki-admin.php:798
+msgid "Pages"
+msgstr "Seiten"
+
+#: includes/class-saiteki-admin.php:655
+msgid "Latest posts"
+msgstr "Neueste Beiträge"
+
+#: includes/class-saiteki-admin.php:657 includes/class-saiteki-admin.php:805
+msgid "Test reachability"
+msgstr "Erreichbarkeit testen"
+
+#: includes/class-saiteki-admin.php:661
+msgid ""
+"The sitemap engine is switched off. WordPress serves its own sitemap "
+"instead."
+msgstr ""
+"Die Sitemap-Engine ist ausgeschaltet. WordPress liefert stattdessen seine "
+"eigene Sitemap aus."
+
+#: includes/class-saiteki-admin.php:668
+msgid "Published videos"
+msgstr "Veröffentlichte Videos"
+
+#: includes/class-saiteki-admin.php:670
+msgid "Posts in the sitemap"
+msgstr "Beiträge in der Sitemap"
+
+#: includes/class-saiteki-admin.php:673
+msgid "Sitemap files"
+msgstr "Sitemap-Dateien"
+
+#: includes/class-saiteki-admin.php:675
+msgid "%s posts per file"
+msgstr "%s Beiträge pro Datei"
+
+#: includes/class-saiteki-admin.php:678
+msgid "Google keys"
+msgstr "Google-Keys"
+
+#: includes/class-saiteki-admin.php:681
+msgid "Rotation active"
+msgstr "Rotation aktiv"
+
+#: includes/class-saiteki-admin.php:681
+msgid "Indexing API"
+msgstr "Indexing API"
+
+#: includes/class-saiteki-admin.php:685
+msgid "On"
+msgstr "An"
+
+#: includes/class-saiteki-admin.php:685 includes/class-saiteki-admin.php:697
+msgid "Off"
+msgstr "Aus"
+
+#: includes/class-saiteki-admin.php:686
+msgid "Bing, Yandex, Seznam, Naver"
+msgstr "Bing, Yandex, Seznam, Naver"
+
+#: includes/class-saiteki-admin.php:692
+msgid "Modules"
+msgstr "Module"
+
+#: includes/class-saiteki-admin.php:697
+msgid "Active"
+msgstr "Aktiv"
+
+#: includes/class-saiteki-admin.php:703
+msgid "SEO Health Audit"
+msgstr "SEO Health Audit"
+
+#: includes/class-saiteki-admin.php:705
+msgid "The audit is switched off, so it costs no database queries."
+msgstr "Das Audit ist ausgeschaltet und kostet damit keine Datenbankabfragen."
+
+#: includes/class-saiteki-admin.php:709
+msgid "Details"
+msgstr "Details"
+
+#: includes/class-saiteki-admin.php:730
+msgid "Videos without featured image"
+msgstr "Videos ohne Beitragsbild"
+
+#: includes/class-saiteki-admin.php:733
+msgid "Videos with a very short description (< 100 characters)"
+msgstr "Videos mit sehr kurzer Beschreibung (< 100 Zeichen)"
+
+#: includes/class-saiteki-admin.php:750
+msgid "Sitemap Engine"
+msgstr "Sitemap-Engine"
+
+#: includes/class-saiteki-admin.php:751
+msgid "High-performance XML sitemap"
+msgstr "High-Performance-XML-Sitemap"
+
+#: includes/class-saiteki-admin.php:751
+msgid ""
+"Replaces the WordPress core sitemap. Posts are listed oldest first, so a new"
+" post only changes the last file."
+msgstr ""
+"Ersetzt die WordPress-eigene Sitemap. Beiträge stehen vom ältesten zum "
+"neuesten, ein neuer Beitrag ändert also nur die letzte Datei."
+
+#: includes/class-saiteki-admin.php:752
+msgid "Announce in robots.txt"
+msgstr "In der robots.txt angeben"
+
+#: includes/class-saiteki-admin.php:752
+msgid "Adds a \"Sitemap:\" line with the index URL to the virtual robots.txt."
+msgstr ""
+"Ergänzt die virtuelle robots.txt um eine „Sitemap:“-Zeile mit der Index-URL."
+
+#: includes/class-saiteki-admin.php:754
+msgid ""
+"A physical robots.txt file exists in the site root. WordPress cannot change "
+"it: update its \"Sitemap:\" line by hand after changing the path."
+msgstr ""
+"Im Webroot liegt eine echte robots.txt-Datei. WordPress kann sie nicht "
+"ändern: Passe die „Sitemap:“-Zeile nach einer Pfadänderung von Hand an."
+
+#: includes/class-saiteki-admin.php:759
+msgid "Custom Path"
+msgstr "Eigener Pfad"
+
+#: includes/class-saiteki-admin.php:760
+msgid ""
+"Choose where the sitemap lives. The path is virtual: no folders or files are"
+" created, so it works with renamed upload or content directories as well."
+msgstr ""
+"Lege fest, wo die Sitemap liegt. Der Pfad ist virtuell: Es werden keine "
+"Ordner oder Dateien angelegt, deshalb funktioniert er auch mit umbenannten "
+"Upload- oder Content-Verzeichnissen."
+
+#: includes/class-saiteki-admin.php:762
+msgid "Directory"
+msgstr "Verzeichnis"
+
+#: includes/class-saiteki-admin.php:765
+msgid "(site root)"
+msgstr "(Webroot)"
+
+#: includes/class-saiteki-admin.php:767
+msgid ""
+"Leave empty for the site root. Sub-folders are allowed, for example "
+"\"media/sitemaps\"."
+msgstr ""
+"Leer lassen für den Webroot. Unterordner sind erlaubt, zum Beispiel "
+"„media/sitemaps“."
+
+#: includes/class-saiteki-admin.php:771
+msgid "Index file name"
+msgstr "Dateiname des Index"
+
+#: includes/class-saiteki-admin.php:775
+msgid "Prefix of the sub-sitemaps"
+msgstr "Präfix der Unter-Sitemaps"
+
+#: includes/class-saiteki-admin.php:781
+msgid "Preview"
+msgstr "Vorschau"
+
+#: includes/class-saiteki-admin.php:789
+msgid "Save path"
+msgstr "Pfad speichern"
+
+#: includes/class-saiteki-admin.php:795
+msgid "Current Files"
+msgstr "Aktuelle Dateien"
+
+#: includes/class-saiteki-admin.php:796
+msgid "The sitemap engine is switched off, these URLs are not served."
+msgstr ""
+"Die Sitemap-Engine ist ausgeschaltet, diese URLs werden nicht ausgeliefert."
+
+#: includes/class-saiteki-admin.php:799
+msgid "Posts 1"
+msgstr "Beiträge 1"
+
+#: includes/class-saiteki-admin.php:801
+msgid "Posts %d"
+msgstr "Beiträge %d"
+
+#: includes/class-saiteki-admin.php:803
+msgid "%1$s published posts in %2$s post files."
+msgstr "%1$s veröffentlichte Beiträge in %2$s Beitragsdateien."
+
+#: includes/class-saiteki-admin.php:811
+msgid "Previous Location"
+msgstr "Vorheriger Pfad"
+
+#: includes/class-saiteki-admin.php:812
+msgid "Redirect the old path (301)"
+msgstr "Alten Pfad weiterleiten (301)"
+
+#: includes/class-saiteki-admin.php:812
+msgid ""
+"After a path change, requests to the previous location are forwarded to the "
+"new one."
+msgstr ""
+"Nach einer Pfadänderung werden Abrufe des vorherigen Pfads auf den neuen "
+"weitergeleitet."
+
+#: includes/class-saiteki-admin.php:814
+msgid "Previous index:"
+msgstr "Vorheriger Index:"
+
+#: includes/class-saiteki-admin.php:815
+msgid "Forget previous location"
+msgstr "Vorherigen Pfad vergessen"
+
+#: includes/class-saiteki-admin.php:817
+msgid "The path has not been changed yet."
+msgstr "Der Pfad wurde bisher nicht geändert."
+
+#: includes/class-saiteki-admin.php:819
+msgid ""
+"After moving the sitemap, submit the new index URL in Google Search Console "
+"and Bing Webmaster Tools."
+msgstr ""
+"Reiche die neue Index-URL nach dem Verschieben in der Google Search Console "
+"und den Bing Webmaster Tools ein."
+
+#: includes/class-saiteki-admin.php:829
+msgid "Media Extensions"
+msgstr "Medien-Erweiterungen"
+
+#: includes/class-saiteki-admin.php:830
+msgid "Video entries"
+msgstr "Video-Einträge"
+
+#: includes/class-saiteki-admin.php:830
+msgid ""
+"Adds title, description, thumbnail, player URL, duration and publication "
+"date for every post with a video. Livestreams are marked as live."
+msgstr ""
+"Fügt für jeden Beitrag mit Video Titel, Beschreibung, Vorschaubild, Player-"
+"URL, Dauer und Veröffentlichungsdatum hinzu. Livestreams werden als live "
+"markiert."
+
+#: includes/class-saiteki-admin.php:831
+msgid "Image entries"
+msgstr "Bild-Einträge"
+
+#: includes/class-saiteki-admin.php:831
+msgid "Adds the featured image of every post."
+msgstr "Ergänzt das Beitragsbild jedes Beitrags."
+
+#: includes/class-saiteki-admin.php:832
+msgid "Readable in the browser"
+msgstr "Im Browser lesbar"
+
+#: includes/class-saiteki-admin.php:832
+msgid ""
+"Links a small stylesheet, so the files are easy to read when opened in a "
+"browser. Search engines ignore it."
+msgstr ""
+"Bindet ein kleines Stylesheet ein, damit die Dateien im Browser gut lesbar "
+"sind. Suchmaschinen ignorieren es."
+
+#: includes/class-saiteki-admin.php:835
+msgid "Content Types"
+msgstr "Inhaltstypen"
+
+#: includes/class-saiteki-admin.php:843
+msgid ""
+"Handled like posts: sitemap post files, meta tags, VideoObject schema, "
+"instant indexing and the Hydro bridge. Pages always go into the pages file."
+msgstr ""
+"Werden wie Beiträge behandelt: Beitragsdateien der Sitemap, Meta-Tags, "
+"VideoObject-Schema, Sofort-Indexierung und Hydro-Brücke. Seiten kommen immer"
+" in die Seiten-Datei."
+
+#: includes/class-saiteki-admin.php:844 includes/class-saiteki-admin.php:859
+#: includes/class-saiteki-admin.php:919
+msgid "Save"
+msgstr "Speichern"
+
+#: includes/class-saiteki-admin.php:848
+msgid "Pages File"
+msgstr "Seiten-Datei"
+
+#: includes/class-saiteki-admin.php:849
+msgid "Static pages"
+msgstr "Statische Seiten"
+
+#: includes/class-saiteki-admin.php:849
+msgid "Published pages without a password."
+msgstr "Veröffentlichte Seiten ohne Passwort."
+
+#: includes/class-saiteki-admin.php:850
+msgid "Categories"
+msgstr "Kategorien"
+
+#: includes/class-saiteki-admin.php:850
+msgid "Category archives that contain at least one post."
+msgstr "Kategorie-Archive mit mindestens einem Beitrag."
+
+#: includes/class-saiteki-admin.php:851
+msgid ""
+"The home page is always listed. Tag archives are left out, and so is "
+"everything marked \"noindex\" or \"leave out of the sitemap\" in the editor."
+msgstr ""
+"Die Startseite ist immer enthalten. Schlagwort-Archive fehlen, ebenso alles,"
+" was im Editor mit „noindex“ oder „Nicht in die Sitemap aufnehmen“ markiert "
+"ist."
+
+#: includes/class-saiteki-admin.php:854
+msgid "File Size"
+msgstr "Dateigröße"
+
+#: includes/class-saiteki-admin.php:856
+msgid "Posts per file"
+msgstr "Beiträge pro Datei"
+
+#: includes/class-saiteki-admin.php:858
+msgid ""
+"100 to 20,000. Changing this value moves posts between files, so search "
+"engines fetch every file again. 5,000 is a good balance."
+msgstr ""
+"100 bis 20.000. Eine Änderung verschiebt Beiträge zwischen den Dateien, "
+"Suchmaschinen holen dann jede Datei neu. 5.000 ist ein guter Mittelweg."
+
+#: includes/class-saiteki-admin.php:863
+msgid "Video Source"
+msgstr "Video-Quelle"
+
+#: includes/class-saiteki-admin.php:864
+msgid "Theme helper jpop_get_turbo_video()"
+msgstr "Theme-Helfer jpop_get_turbo_video()"
+
+#: includes/class-saiteki-admin.php:864
+msgid "Found"
+msgstr "Gefunden"
+
+#: includes/class-saiteki-admin.php:864
+msgid "Not found"
+msgstr "Nicht gefunden"
+
+#: includes/class-saiteki-admin.php:865
+msgid ""
+"Without the helper, the first YouTube link in the post content is used. "
+"Other sources can be connected with the \"saiteki_video_data\" filter."
+msgstr ""
+"Ohne den Helfer wird der erste YouTube-Link im Beitragsinhalt verwendet. "
+"Andere Quellen lassen sich über den Filter „saiteki_video_data“ anbinden."
+
+#: includes/class-saiteki-admin.php:879
+msgid "Social Tags"
+msgstr "Social-Tags"
+
+#: includes/class-saiteki-admin.php:880
+msgid "Twitter player cards"
+msgstr "Twitter Player Cards"
+
+#: includes/class-saiteki-admin.php:880
+msgid ""
+"Video posts are shared with an inline player. When off, a large image card "
+"is used."
+msgstr ""
+"Video-Beiträge werden mit eingebettetem Player geteilt. Ausgeschaltet wird "
+"eine große Bild-Card verwendet."
+
+#: includes/class-saiteki-admin.php:881
+msgid ""
+"Meta description and Open Graph tags are always printed for posts, pages, "
+"the home page, categories and tags."
+msgstr ""
+"Meta-Description und Open-Graph-Tags werden immer ausgegeben: für Beiträge, "
+"Seiten, Startseite, Kategorien und Schlagwörter."
+
+#: includes/class-saiteki-admin.php:884
+msgid "Crawling"
+msgstr "Crawling"
+
+#: includes/class-saiteki-admin.php:885
+msgid ""
+"Tag archives get \"noindex, follow\", so the crawl budget goes to the "
+"videos."
+msgstr ""
+"Schlagwort-Archive bekommen „noindex, follow“, damit das Crawl-Budget bei "
+"den Videos landet."
+
+#: includes/class-saiteki-admin.php:886
+msgid "Noindex search results and 404 pages"
+msgstr "Suchergebnisse und 404-Seiten auf noindex"
+
+#: includes/class-saiteki-admin.php:886
+msgid ""
+"Protects against search spam: others cannot get their text indexed on your "
+"domain through search URLs."
+msgstr ""
+"Schützt vor Such-Spam: Fremde können über Such-URLs keinen eigenen Text auf "
+"deiner Domain indexieren lassen."
+
+#: includes/class-saiteki-admin.php:887
+msgid "Noindex date archives"
+msgstr "Datumsarchive auf noindex"
+
+#: includes/class-saiteki-admin.php:887
+msgid "Year, month and day archives repeat the posts of other pages."
+msgstr ""
+"Jahres-, Monats- und Tagesarchive wiederholen die Beiträge anderer Seiten."
+
+#: includes/class-saiteki-admin.php:888
+msgid "Noindex author archives"
+msgstr "Autorenarchive auf noindex"
+
+#: includes/class-saiteki-admin.php:888
+msgid ""
+"Useful when a single author writes everything: the author archive then "
+"repeats the home page."
+msgstr ""
+"Sinnvoll, wenn eine Person alles schreibt: Das Autorenarchiv wiederholt dann"
+" die Startseite."
+
+#: includes/class-saiteki-admin.php:891
+msgid "Per Post"
+msgstr "Pro Beitrag"
+
+#: includes/class-saiteki-admin.php:892
+msgid ""
+"The editor shows a \"Saiteki SEO\" box for every handled content type and "
+"for pages: own meta description, noindex, leave out of the sitemap. Without "
+"an own description, the excerpt or the start of the content is used."
+msgstr ""
+"Der Editor zeigt für jeden behandelten Inhaltstyp und für Seiten eine Box "
+"„Saiteki SEO“: eigene Meta-Beschreibung, noindex, nicht in die Sitemap "
+"aufnehmen. Ohne eigene Beschreibung wird der Textauszug oder der Anfang des "
+"Inhalts verwendet."
+
+#: includes/class-saiteki-admin.php:897
+msgid "Conflicts"
+msgstr "Konflikte"
+
+#: includes/class-saiteki-admin.php:909
+msgid "Structured Data"
+msgstr "Strukturierte Daten"
+
+#: includes/class-saiteki-admin.php:910
+msgid "JSON-LD schema"
+msgstr "JSON-LD-Schema"
+
+#: includes/class-saiteki-admin.php:910
+msgid ""
+"VideoObject and BreadcrumbList on posts, ItemList on the home page and on "
+"categories, WebSite and Organization on the home page (site name and site "
+"icon as logo)."
+msgstr ""
+"VideoObject und BreadcrumbList bei Beiträgen, ItemList auf der Startseite "
+"und bei Kategorien, WebSite und Organization auf der Startseite (Seitenname "
+"und Website-Icon als Logo)."
+
+#: includes/class-saiteki-admin.php:913
+msgid "Titles"
+msgstr "Titel"
+
+#: includes/class-saiteki-admin.php:914
+msgid "Dynamic titles"
+msgstr "Dynamische Titel"
+
+#: includes/class-saiteki-admin.php:914
+msgid "Appends a suffix to the browser title of single posts."
+msgstr "Hängt an den Browser-Titel einzelner Beiträge einen Zusatz an."
+
+#: includes/class-saiteki-admin.php:916
+msgid "Title suffix"
+msgstr "Titel-Zusatz"
+
+#: includes/class-saiteki-admin.php:918
+msgid ""
+"{year} is replaced by the current year, {post_year} by the year the post was"
+" published. Example: \"Video {post_year}\"."
+msgstr ""
+"{year} wird durch das aktuelle Jahr ersetzt, {post_year} durch das Jahr der "
+"Veröffentlichung. Beispiel: „Video {post_year}“."
+
+#: includes/class-saiteki-admin.php:936
+msgid "Report new posts"
+msgstr "Neue Beiträge melden"
+
+#: includes/class-saiteki-admin.php:936
+msgid ""
+"Master switch for IndexNow and the Google Indexing API. IndexNow receives "
+"all URLs of one request or import run in a single batch."
+msgstr ""
+"Hauptschalter für IndexNow und die Google Indexing API. IndexNow erhält alle"
+" URLs einer Anfrage oder eines Importlaufs in einem einzigen Paket."
+
+#: includes/class-saiteki-admin.php:937
+msgid "Report changed posts to IndexNow"
+msgstr "Geänderte Beiträge an IndexNow melden"
+
+#: includes/class-saiteki-admin.php:937
+msgid ""
+"When the title, text or excerpt changes, at most once a day per post. A "
+"changed URL is always reported, together with the old one."
+msgstr ""
+"Wenn sich Titel, Text oder Textauszug ändern, höchstens einmal am Tag pro "
+"Beitrag. Eine geänderte URL wird immer gemeldet, zusammen mit der alten."
+
+#: includes/class-saiteki-admin.php:938
+msgid "Report removed posts to IndexNow"
+msgstr "Entfernte Beiträge an IndexNow melden"
+
+#: includes/class-saiteki-admin.php:938
+msgid ""
+"Trashed, deleted or unpublished posts, so dead videos leave the index "
+"sooner."
+msgstr ""
+"Beiträge im Papierkorb, gelöschte oder nicht mehr veröffentlichte Beiträge, "
+"damit tote Videos schneller aus dem Index fallen."
+
+#: includes/class-saiteki-admin.php:943
+msgid "No readable key is stored. Generate a new one."
+msgstr "Es ist kein lesbarer Key gespeichert. Erzeuge einen neuen."
+
+#: includes/class-saiteki-admin.php:945 includes/class-saiteki-admin.php:1048
+msgid "Key"
+msgstr "Key"
+
+#: includes/class-saiteki-admin.php:946
+msgid "Key file"
+msgstr "Key-Datei"
+
+#: includes/class-saiteki-admin.php:947
+msgid ""
+"The key file is virtual and proves to IndexNow that this site sent the "
+"request. It is public by design."
+msgstr ""
+"Die Key-Datei ist virtuell und beweist IndexNow, dass die Anfrage von dieser"
+" Seite kommt. Sie ist absichtlich öffentlich."
+
+#: includes/class-saiteki-admin.php:950
+msgid "Send test request"
+msgstr "Testanfrage senden"
+
+#: includes/class-saiteki-admin.php:951
+msgid "Generate new key"
+msgstr "Neuen Key erzeugen"
+
+#: includes/class-saiteki-admin.php:951
+msgid ""
+"Generate a new IndexNow key? The old key file stops working immediately."
+msgstr ""
+"Neuen IndexNow-Key erzeugen? Die alte Key-Datei funktioniert dann sofort "
+"nicht mehr."
+
+#: includes/class-saiteki-admin.php:969
+msgid "What Google Gets"
+msgstr "Was Google bekommt"
+
+#: includes/class-saiteki-admin.php:970
+msgid "Only livestreams"
+msgstr "Nur Livestreams"
+
+#: includes/class-saiteki-admin.php:970
+msgid ""
+"Google's Indexing API is officially meant for pages with a livestream "
+"(BroadcastEvent) or a job posting. When on, only posts with a known "
+"livestream start time are reported. Saves quota."
+msgstr ""
+"Die Indexing API von Google ist offiziell für Seiten mit Livestream "
+"(BroadcastEvent) oder Stellenanzeige gedacht. Eingeschaltet werden nur "
+"Beiträge mit bekannter Startzeit eines Livestreams gemeldet. Spart "
+"Kontingent."
+
+#: includes/class-saiteki-admin.php:971
+msgid ""
+"When off, every new post with a video is reported. Posts marked \"noindex\" "
+"or \"leave out of the sitemap\" are never reported."
+msgstr ""
+"Ausgeschaltet wird jeder neue Beitrag mit Video gemeldet. Beiträge mit "
+"„noindex“ oder „Nicht in die Sitemap aufnehmen“ werden nie gemeldet."
+
+#: includes/class-saiteki-admin.php:974
+msgid "Stored Keys"
+msgstr "Gespeicherte Keys"
+
+#: includes/class-saiteki-admin.php:975
+msgid "Instant indexing is switched off, the keys are not used."
+msgstr ""
+"Die Sofort-Indexierung ist ausgeschaltet, die Keys werden nicht benutzt."
+
+#: includes/class-saiteki-admin.php:977
+msgid ""
+"Source: key file from wp-config.php (SAITEKI_GOOGLE_KEYS_FILE). The keys are"
+" not stored in the database and can only be changed in the file."
+msgstr ""
+"Quelle: Schlüsseldatei aus der wp-config.php (SAITEKI_GOOGLE_KEYS_FILE). Die"
+" Schlüssel liegen nicht in der Datenbank und lassen sich nur in der Datei "
+"ändern."
+
+#: includes/class-saiteki-admin.php:979
+msgid ""
+"The key file lies inside the WordPress directory. The web server might "
+"deliver it to anyone: move it to a folder outside the web root."
+msgstr ""
+"Die Schlüsseldatei liegt im WordPress-Verzeichnis. Der Webserver könnte sie "
+"an jeden ausliefern: Verschiebe sie in einen Ordner außerhalb des Webroots."
+
+#: includes/class-saiteki-admin.php:985
+msgid ""
+"Keys are stored but cannot be decrypted: the wp-config.php salts have "
+"changed since they were saved. Paste the service account JSON files again."
+msgstr ""
+"Es sind Keys gespeichert, sie lassen sich aber nicht entschlüsseln: Die wp-"
+"config.php-Salts haben sich seit dem Speichern geändert. Füge die Service-"
+"Account-JSON-Dateien erneut ein."
+
+#: includes/class-saiteki-admin.php:987
+msgid "No keys stored yet. The Google Indexing API is not used."
+msgstr ""
+"Noch keine Keys gespeichert. Die Google Indexing API wird nicht benutzt."
+
+#: includes/class-saiteki-admin.php:990
+msgid "Service account"
+msgstr "Service-Account"
+
+#: includes/class-saiteki-admin.php:990
+msgid "Project"
+msgstr "Projekt"
+
+#: includes/class-saiteki-admin.php:990
+msgid "Rotation"
+msgstr "Rotation"
+
+#: includes/class-saiteki-admin.php:997
+msgid "Next"
+msgstr "Nächster"
+
+#: includes/class-saiteki-admin.php:999
+msgid "Test"
+msgstr "Testen"
+
+#: includes/class-saiteki-admin.php:1000
+msgid "Remove"
+msgstr "Entfernen"
+
+#: includes/class-saiteki-admin.php:1000
+msgid "Remove this key?"
+msgstr "Diesen Key entfernen?"
+
+#: includes/class-saiteki-admin.php:1008
+msgid "Remove all keys"
+msgstr "Alle Keys entfernen"
+
+#: includes/class-saiteki-admin.php:1008
+msgid "Remove all Google keys?"
+msgstr "Alle Google-Keys entfernen?"
+
+#: includes/class-saiteki-admin.php:1010
+msgid ""
+"Rotation: every published post uses the next key in the list (round robin), "
+"so the daily quota of each key is spread evenly. The private keys are stored"
+" encrypted (AES-256-GCM) and are never shown again."
+msgstr ""
+"Rotation: Jeder veröffentlichte Beitrag nutzt den nächsten Key der Liste "
+"(Round Robin), so verteilt sich das Tageslimit gleichmäßig auf alle Keys. "
+"Die Private Keys werden verschlüsselt gespeichert (AES-256-GCM) und nie "
+"wieder angezeigt."
+
+#: includes/class-saiteki-admin.php:1017
+msgid "Add Keys"
+msgstr "Keys hinzufügen"
+
+#: includes/class-saiteki-admin.php:1019
+msgid ""
+"Paste the contents of one or more service account JSON files, simply one "
+"after the other."
+msgstr ""
+"Füge den Inhalt einer oder mehrerer Service-Account-JSON-Dateien ein, "
+"einfach direkt nacheinander."
+
+#: includes/class-saiteki-admin.php:1020
+msgid "Paste multiple JSONs here one below the other..."
+msgstr "Mehrere JSONs hier untereinander einfügen..."
+
+#: includes/class-saiteki-admin.php:1022
+msgid "Replace the stored keys (rotation starts again at key 1)"
+msgstr "Gespeicherte Keys ersetzen (Rotation beginnt wieder bei Key 1)"
+
+#: includes/class-saiteki-admin.php:1023
+msgid "Add to the stored keys"
+msgstr "Zu den gespeicherten Keys hinzufügen"
+
+#: includes/class-saiteki-admin.php:1025
+msgid "Save keys"
+msgstr "Keys speichern"
+
+#: includes/class-saiteki-admin.php:1029
+msgid "Key File (optional)"
+msgstr "Schlüsseldatei (optional)"
+
+#: includes/class-saiteki-admin.php:1030
+msgid ""
+"Keep the private keys out of the database: put the JSON files into one file "
+"outside the web root and name it in wp-config.php. The keys pasted here are "
+"then no longer used."
+msgstr ""
+"Halte die privaten Schlüssel aus der Datenbank heraus: Lege die JSON-Dateien"
+" zusammen in eine Datei außerhalb des Webroots und nenne sie in der wp-"
+"config.php. Die hier eingefügten Schlüssel werden dann nicht mehr verwendet."
+
+#: includes/class-saiteki-admin.php:1043
+msgid "Latest Requests"
+msgstr "Letzte Anfragen"
+
+#: includes/class-saiteki-admin.php:1045
+msgid ""
+"No requests yet. Every request to IndexNow and Google is listed here (the "
+"latest 100)."
+msgstr ""
+"Noch keine Anfragen. Jede Anfrage an IndexNow und Google wird hier "
+"aufgeführt (die letzten 100)."
+
+#: includes/class-saiteki-admin.php:1048
+msgid "Time"
+msgstr "Zeit"
+
+#: includes/class-saiteki-admin.php:1048
+msgid "Service"
+msgstr "Dienst"
+
+#: includes/class-saiteki-admin.php:1048
+msgid "URL"
+msgstr "URL"
+
+#: includes/class-saiteki-admin.php:1048 includes/class-saiteki-admin.php:1099
+msgid "Result"
+msgstr "Ergebnis"
+
+#: includes/class-saiteki-admin.php:1055
+msgid "+%d more"
+msgid_plural "+%d more"
+msgstr[0] "+%d weitere"
+msgstr[1] "+%d weitere"
+
+#: includes/class-saiteki-admin.php:1062
+msgid "Clear log"
+msgstr "Protokoll leeren"
+
+#: includes/class-saiteki-admin.php:1062
+msgid "Clear the log?"
+msgstr "Protokoll leeren?"
+
+#: includes/class-saiteki-admin.php:1064
+msgid ""
+"HTTP 429 at Google means the daily quota of that key is used up. Also "
+"available in WP-CLI: wp saiteki log list"
+msgstr ""
+"HTTP 429 bei Google heißt, dass das Tageskontingent dieses Schlüssels "
+"aufgebraucht ist. Auch per WP-CLI abrufbar: wp saiteki log list"
+
+#: includes/class-saiteki-admin.php:1075
+msgid "Hydro Shortlinks"
+msgstr "Hydro Shortlinks"
+
+#: includes/class-saiteki-admin.php:1076
+msgid "Hydro Shortlinks plugin"
+msgstr "Plugin Hydro Shortlinks"
+
+#: includes/class-saiteki-admin.php:1076
+msgid "Connected"
+msgstr "Verbunden"
+
+#: includes/class-saiteki-admin.php:1076
+msgid "Not active"
+msgstr "Nicht aktiv"
+
+#: includes/class-saiteki-admin.php:1077
+msgid "Hydro bridge"
+msgstr "Hydro-Bridge"
+
+#: includes/class-saiteki-admin.php:1077
+msgid ""
+"Uses the Hydro short URL as rel=\"shortlink\" of every post. The setting is "
+"kept while Hydro is inactive."
+msgstr ""
+"Nutzt die Hydro-Kurz-URL als rel=\"shortlink\" jedes Beitrags. Die "
+"Einstellung bleibt erhalten, solange Hydro inaktiv ist."
+
+#: includes/class-saiteki-admin.php:1078
+msgid ""
+"The short URL is looked up once per post and remembered, so Hydro's link "
+"table is not scanned on every page view. og:url always stays the canonical "
+"URL."
+msgstr ""
+"Die Kurz-URL wird pro Beitrag einmal nachgeschlagen und gemerkt, Hydros "
+"Link-Tabelle wird also nicht bei jedem Seitenaufruf durchsucht. og:url "
+"bleibt immer die kanonische URL."
+
+#: includes/class-saiteki-admin.php:1093
+msgid "Checks"
+msgstr "Prüfungen"
+
+#: includes/class-saiteki-admin.php:1094
+msgid "Missing thumbnails"
+msgstr "Fehlende Thumbnails"
+
+#: includes/class-saiteki-admin.php:1094
+msgid "Counts published videos without their own featured image."
+msgstr "Zählt veröffentlichte Videos ohne eigenes Beitragsbild."
+
+#: includes/class-saiteki-admin.php:1095
+msgid "Short descriptions"
+msgstr "Kurze Beschreibungen"
+
+#: includes/class-saiteki-admin.php:1095
+msgid ""
+"Counts published posts with less than 100 characters of content and excerpt."
+msgstr ""
+"Zählt veröffentlichte Beiträge mit weniger als 100 Zeichen Inhalt und "
+"Auszug."
+
+#: includes/class-saiteki-admin.php:1096
+msgid ""
+"Both checks scan the posts table. The result is cached for 15 minutes; "
+"switched off, they cost nothing."
+msgstr ""
+"Beide Prüfungen durchsuchen die Beitragstabelle. Das Ergebnis wird 15 "
+"Minuten zwischengespeichert; ausgeschaltet kosten sie nichts."
+
+#: includes/class-saiteki-admin.php:1101
+msgid "Switch on a check and reload the page to see the result."
+msgstr ""
+"Schalte eine Prüfung ein und lade die Seite neu, um das Ergebnis zu sehen."
+
+#: includes/class-saiteki-admin.php:1104
+msgid "Counted %s ago."
+msgstr "Gezählt vor %s."
+
+#: includes/class-saiteki-admin.php:1106
+msgid "Count again"
+msgstr "Neu zählen"
+
+#: includes/class-saiteki-admin.php:1118
+msgid "WordPress"
+msgstr "WordPress"
+
+#: includes/class-saiteki-admin.php:1119
+msgid "PHP"
+msgstr "PHP"
+
+#: includes/class-saiteki-admin.php:1120
+msgid "Settings table"
+msgstr "Einstellungs-Tabelle"
+
+#: includes/class-saiteki-admin.php:1120
+msgid "missing"
+msgstr "fehlt"
+
+#: includes/class-saiteki-admin.php:1121
+msgid "Autoloaded settings"
+msgstr "Automatisch geladene Einstellungen"
+
+#: includes/class-saiteki-admin.php:1122
+msgid "Encrypted Google keys (not autoloaded)"
+msgstr "Verschlüsselte Google-Keys (nicht automatisch geladen)"
+
+#: includes/class-saiteki-admin.php:1123
+msgid "Google keys source"
+msgstr "Quelle der Google-Schlüssel"
+
+#: includes/class-saiteki-admin.php:1123
+msgid "Key file (SAITEKI_GOOGLE_KEYS_FILE)"
+msgstr "Schlüsseldatei (SAITEKI_GOOGLE_KEYS_FILE)"
+
+#: includes/class-saiteki-admin.php:1123
+msgid "Database (encrypted)"
+msgstr "Datenbank (verschlüsselt)"
+
+#: includes/class-saiteki-admin.php:1124
+msgid "Content types"
+msgstr "Inhaltstypen"
+
+#: includes/class-saiteki-admin.php:1125
+msgid "Encryption"
+msgstr "Verschlüsselung"
+
+#: includes/class-saiteki-admin.php:1125
+msgid "not available"
+msgstr "nicht verfügbar"
+
+#: includes/class-saiteki-admin.php:1126
+msgid "Persistent object cache"
+msgstr "Persistenter Object Cache"
+
+#: includes/class-saiteki-admin.php:1126
+msgid "Yes"
+msgstr "Ja"
+
+#: includes/class-saiteki-admin.php:1126
+msgid "No"
+msgstr "Nein"
+
+#: includes/class-saiteki-admin.php:1127
+msgid "Sitemap index cache"
+msgstr "Cache des Sitemap-Index"
+
+#: includes/class-saiteki-admin.php:1127
+msgid "Built"
+msgstr "Aufgebaut"
+
+#: includes/class-saiteki-admin.php:1127
+msgid "Empty (built on the next request)"
+msgstr "Leer (wird beim nächsten Abruf aufgebaut)"
+
+#: includes/class-saiteki-admin.php:1128
+msgid "Permalink structure"
+msgstr "Permalink-Struktur"
+
+#: includes/class-saiteki-admin.php:1128
+msgid "Plain"
+msgstr "Einfach"
+
+#: includes/class-saiteki-admin.php:1143
+msgid "Maintenance"
+msgstr "Wartung"
+
+#: includes/class-saiteki-admin.php:1144
+msgid ""
+"The sitemap index (file list with last-modified dates) is cached until "
+"content changes, at most 12 hours. Rebuild it after a bulk import that "
+"bypasses WordPress."
+msgstr ""
+"Der Sitemap-Index (Dateiliste mit Änderungsdaten) wird zwischengespeichert, "
+"bis sich Inhalte ändern, höchstens 12 Stunden. Baue ihn nach einem "
+"Massenimport neu auf, der an WordPress vorbeiläuft."
+
+#: includes/class-saiteki-admin.php:1145
+msgid "Rebuild sitemap index"
+msgstr "Sitemap-Index neu aufbauen"
+
+#: includes/class-saiteki-admin.php:1148
+msgid "WP-CLI"
+msgstr "WP-CLI"
+
+#: includes/class-saiteki-indexing.php:373
+#: includes/class-saiteki-indexing.php:560
+msgid "Accepted"
+msgstr "Angenommen"
+
+#: includes/class-saiteki-indexing.php:374
+msgid "Bad request"
+msgstr "Fehlerhafte Anfrage"
+
+#: includes/class-saiteki-indexing.php:375
+msgid "Key not verified"
+msgstr "Schlüssel nicht bestätigt"
+
+#: includes/class-saiteki-indexing.php:376
+msgid "URL does not belong to this host"
+msgstr "URL gehört nicht zu diesem Host"
+
+#: includes/class-saiteki-indexing.php:377
+msgid "Too many requests"
+msgstr "Zu viele Anfragen"
+
+#: includes/class-saiteki-indexing.php:410
+msgid ""
+"The key file named in SAITEKI_GOOGLE_KEYS_FILE does not exist or cannot be "
+"read."
+msgstr ""
+"Die in SAITEKI_GOOGLE_KEYS_FILE genannte Schlüsseldatei existiert nicht oder"
+" ist nicht lesbar."
+
+#: includes/class-saiteki-indexing.php:413
+msgid "The key file is larger than 1 MB."
+msgstr "Die Schlüsseldatei ist größer als 1 MB."
+
+#: includes/class-saiteki-indexing.php:416
+msgid "The key file contains no valid service account JSON."
+msgstr "Die Schlüsseldatei enthält kein gültiges Service-Account-JSON."
+
+#: includes/class-saiteki-indexing.php:541
+msgid "No access token"
+msgstr "Kein Zugriffstoken"
+
+#: includes/class-saiteki-indexing.php:578
+msgid "Google did not return an access token."
+msgstr "Google hat kein Access-Token zurückgegeben."
+
+#: includes/class-saiteki-indexing.php:609
+msgid "The private key cannot be used for signing."
+msgstr "Mit dem Private Key lässt sich nicht signieren."

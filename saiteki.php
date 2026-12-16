@@ -1,11 +1,10 @@
 <?php
 /**
  * Plugin Name:       Saiteki SEO
- * Plugin URI:        https://github.com/Suzu-chan1990/Saiteki-SEO/
- * Update URI:        https://github.com/Suzu-chan1990/Saiteki-SEO/
- * Description:       Fast and lightweight SEO plugin for video-focused WordPress sites with dynamic schema, XML sitemaps on a custom path, and optional instant indexing support.
- * Version:           2.0.0
- * Requires at least: 6.9
+ * Plugin URI:        https://anime-mitsuketa.tokyo/
+ * Description:       Lightweight SEO for video sites: dynamic schema, XML sitemaps on a custom path, IndexNow and Google Indexing API.
+ * Version:           2.1.0
+ * Requires at least: 7.2
  * Requires PHP:      8.4
  * Author:            Saguya
  * Author URI:        https://github.com/Suzu-chan1990
@@ -19,7 +18,7 @@
 
 if ( ! defined( 'ABSPATH' ) ) exit;
 
-define( 'SAITEKI_VERSION', '2.0.0' );
+define( 'SAITEKI_VERSION', '2.1.0' );
 define( 'SAITEKI_FILE', __FILE__ );
 define( 'SAITEKI_PATH', plugin_dir_path( __FILE__ ) );
 define( 'SAITEKI_URL', plugin_dir_url( __FILE__ ) );
@@ -78,9 +77,9 @@ function saiteki_table_ready(): bool {
  */
 function saiteki_load_settings_from_table(): array {
     global $wpdb;
-    $table = $wpdb->prefix . 'saiteki_settings';
-    // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-    $rows = $wpdb->get_results( "SELECT setting_key, setting_value FROM $table" );
+    // Table name built from $wpdb->prefix only, no user input. Results are cached in the autoloaded mirror.
+    // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+    $rows = $wpdb->get_results( "SELECT setting_key, setting_value FROM {$wpdb->prefix}saiteki_settings" );
     $cold = saiteki_cold_keys();
     $all  = array();
     foreach ( (array) $rows as $row ) {
@@ -123,6 +122,8 @@ function saiteki_update_setting( $key, $value ) {
         return update_option( $key, $value );
     }
 
+    // Own settings table; the request cache and the autoloaded mirror are updated below.
+    // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
     $wpdb->replace(
         $wpdb->prefix . 'saiteki_settings',
         array( 'setting_key' => $key, 'setting_value' => maybe_serialize( $value ) ),
@@ -153,6 +154,8 @@ function saiteki_delete_setting( $key ) {
         return delete_option( $key );
     }
 
+    // Own settings table; the request cache and the autoloaded mirror are updated below.
+    // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
     $wpdb->delete( $wpdb->prefix . 'saiteki_settings', array( 'setting_key' => $key ), array( '%s' ) );
 
     if ( in_array( $key, saiteki_cold_keys(), true ) ) {
@@ -173,8 +176,16 @@ function saiteki_delete_setting( $key ) {
 // 1. Install / upgrade
 // =================================================================
 register_activation_hook( __FILE__, 'saiteki_install' );
+register_deactivation_hook( __FILE__, 'saiteki_deactivate' );
 
-// Updates via the GitHub updater do not run the activation hook: install on version change.
+/**
+ * Removes scheduled events. Settings stay until the plugin is deleted.
+ */
+function saiteki_deactivate() {
+    wp_clear_scheduled_hook( 'saiteki_index_deferred' );
+}
+
+// Plugin updates do not run the activation hook: install on version change.
 add_action( 'plugins_loaded', 'saiteki_maybe_upgrade', 5 );
 function saiteki_maybe_upgrade() {
     if ( get_option( 'saiteki_version' ) === SAITEKI_VERSION ) return;
@@ -313,9 +324,21 @@ class Saiteki_Core {
         'enable_schema',
         'enable_hydro_bridge',
         'noindex_tags',
+        'noindex_search',
+        'noindex_date',
+        'noindex_author',
+        'sitemap_style',
+        'indexnow_updates',
+        'indexnow_deletions',
+        'google_live_only',
         'enable_health_thumbs',
         'enable_health_desc',
     );
+
+    /** Post meta keys of the per-post SEO fields (only stored when set). */
+    const META_DESC       = '_saiteki_desc';
+    const META_NOINDEX    = '_saiteki_noindex';
+    const META_NO_SITEMAP = '_saiteki_no_sitemap';
 
     public static function defaults(): array {
         return array(
@@ -334,14 +357,22 @@ class Saiteki_Core {
             'sitemap_prev_dir'       => '',
             'sitemap_prev_index'     => '',
             'sitemap_prev_prefix'    => '',
+            'sitemap_style'          => '1',                 // CSS for a readable view in the browser
+            'post_types'             => array( 'post' ),     // content types in sitemap, meta tags and indexing
             // Frontend
             'enable_dynamic_titles'  => '1',
             'title_suffix'           => 'Video {year}',
             'enable_twitter_cards'   => '1',
             'enable_schema'          => '1',
             'noindex_tags'           => '1',
+            'noindex_search'         => '1',                 // search results and 404 pages
+            'noindex_date'           => '1',
+            'noindex_author'         => '0',
             // Indexing / integrations
             'enable_api_indexing'    => '1',
+            'indexnow_updates'       => '1',                 // changed posts, at most once a day per post
+            'indexnow_deletions'     => '1',                 // removed or unpublished posts
+            'google_live_only'       => '0',                 // report only livestreams to Google
             'enable_hydro_bridge'    => '1',
             'indexnow_key'           => '',
             'google_key_count'       => 0,
@@ -367,6 +398,58 @@ class Saiteki_Core {
     }
 
     /**
+     * Content types handled like posts (sitemap post files, meta tags, schema, indexing).
+     * Only public types that exist right now; pages and attachments are never part of it.
+     */
+    public static function post_types( ?array $o = null ): array {
+        $o      = $o ?? self::get_options();
+        $chosen = is_array( $o['post_types'] ?? null ) ? $o['post_types'] : array( 'post' );
+        $valid  = array_keys( self::available_post_types() );
+        $types  = array_values( array_intersect( $chosen, $valid ) );
+        return empty( $types ) ? array( 'post' ) : $types;
+    }
+
+    /**
+     * Public content types that can be chosen in the settings: slug => label.
+     */
+    public static function available_post_types(): array {
+        $list = array();
+        foreach ( get_post_types( array( 'public' => true ), 'objects' ) as $slug => $object ) {
+            if ( in_array( $slug, array( 'page', 'attachment' ), true ) ) continue;
+            $list[ $slug ] = $object->labels->name ?? $slug;
+        }
+        if ( ! isset( $list['post'] ) ) $list['post'] = 'post';
+        return $list;
+    }
+
+    /**
+     * Per-post SEO fields: array( 'desc' => string, 'noindex' => bool, 'no_sitemap' => bool ).
+     */
+    public static function post_seo( int $post_id ): array {
+        return array(
+            'desc'       => (string) get_post_meta( $post_id, self::META_DESC, true ),
+            'noindex'    => '1' === (string) get_post_meta( $post_id, self::META_NOINDEX, true ),
+            'no_sitemap' => '1' === (string) get_post_meta( $post_id, self::META_NO_SITEMAP, true ),
+        );
+    }
+
+    /**
+     * True when a post must stay out of the sitemap and out of indexing notifications.
+     */
+    public static function is_hidden( int $post_id ): bool {
+        $seo = self::post_seo( $post_id );
+        return $seo['noindex'] || $seo['no_sitemap'];
+    }
+
+    /**
+     * Converts an ISO 8601 duration (PT1H3M21S) into seconds; 0 when invalid.
+     */
+    public static function duration_seconds( string $iso ): int {
+        if ( ! preg_match( '/^P(?!$)(?:(\d+)D)?(?:T(?=\d)(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?)?$/', $iso, $m ) ) return 0;
+        return (int) ( $m[1] ?? 0 ) * 86400 + (int) ( $m[2] ?? 0 ) * 3600 + (int) ( $m[3] ?? 0 ) * 60 + (int) ( $m[4] ?? 0 );
+    }
+
+    /**
      * Plain text for meta tags, JSON-LD and XML: decodes HTML entities that
      * get_the_title()/wptexturize add (e.g. &#038; &#8220;) and strips tags.
      */
@@ -383,13 +466,18 @@ class Saiteki_Core {
     }
 
     /**
-     * Video data of a post: array( 'video_id' => string, 'views' => int, 'duration' => string ).
+     * Video data of a post: array( 'video_id' => string, 'views' => int, 'duration' => string,
+     * 'live_start' => string, 'live_end' => string ).
+     *
+     * live_start / live_end are the real start and end time of a livestream (any format
+     * strtotime() understands). Saiteki has no source for them itself: they stay empty unless
+     * a 'saiteki_video_data' filter provides them. Never fill them for videos that were not live.
      *
      * Source order: theme helper jpop_get_turbo_video(), then the first YouTube URL in the
      * post content. Other sources can hook into the 'saiteki_video_data' filter.
      */
     public static function video( int $post_id ): array {
-        $data = array( 'video_id' => '', 'views' => 0, 'duration' => '' );
+        $data = array( 'video_id' => '', 'views' => 0, 'duration' => '', 'live_start' => '', 'live_end' => '' );
 
         if ( function_exists( 'jpop_get_turbo_video' ) ) {
             $turbo = jpop_get_turbo_video( $post_id );
@@ -414,7 +502,7 @@ class Saiteki_Core {
         }
 
         $data = apply_filters( 'saiteki_video_data', $data, $post_id );
-        return wp_parse_args( is_array( $data ) ? $data : array(), array( 'video_id' => '', 'views' => 0, 'duration' => '' ) );
+        return wp_parse_args( is_array( $data ) ? $data : array(), array( 'video_id' => '', 'views' => 0, 'duration' => '', 'live_start' => '', 'live_end' => '' ) );
     }
 
     public static function load_textdomain() {
@@ -436,12 +524,24 @@ class Saiteki_Core {
             Saiteki_Indexing::init( $options );
         }
 
+        if ( defined( 'WP_CLI' ) && WP_CLI ) {
+            require_once SAITEKI_PATH . 'includes/class-saiteki-cli.php';
+            Saiteki_CLI::register();
+        }
+
         if ( is_admin() ) {
+            require_once SAITEKI_PATH . 'includes/class-saiteki-post-meta.php';
+            Saiteki_Post_Meta::init( $options );
             require_once SAITEKI_PATH . 'includes/class-saiteki-admin.php';
             Saiteki_Admin::init();
         } else {
             require_once SAITEKI_PATH . 'includes/class-saiteki-frontend.php';
             Saiteki_Frontend::init( $options );
+
+            if ( $options['enable_hydro_bridge'] === '1' ) {
+                require_once SAITEKI_PATH . 'includes/class-saiteki-hydro.php';
+                Saiteki_Hydro::init( $options );
+            }
         }
     }
 }
